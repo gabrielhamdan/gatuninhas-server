@@ -13,6 +13,8 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
+import jakarta.persistence.EntityNotFoundException;
+
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -46,9 +48,20 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String, Object>> handleGeneric(Exception ex) {
         return build(HttpStatus.INTERNAL_SERVER_ERROR, "Erro interno inesperado");
     }
+    
+    @ExceptionHandler(EntityNotFoundException.class)
+    public ResponseEntity<ApiErrDto> handleErr404(EntityNotFoundException e) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiErrDto(HttpStatus.NOT_FOUND.value(), "Entidade não encontrada."));
+    }
 
     private ResponseEntity<Map<String, Object>> build(HttpStatus status, String message) {
         return ResponseEntity.status(status).body(baseBody(status, message));
+    }
+    
+    public record ApiErrDto(int err, String msg) {
+        public ApiErrDto(ApiErrorException e) {
+            this(e.getHttpStatus().value(), e.getMessage());
+        }
     }
 
     private Map<String, Object> baseBody(HttpStatus status, String message) {

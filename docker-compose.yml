@@ -1,9 +1,5 @@
 services:
   db:
-    # Pinado no patch exato para todo mundo do time rodar a MESMA versao.
-    # PostgreSQL 18 e a major mais recente suportada pelo Render hoje
-    # (ago/2026) para bancos gerenciados, entao usar ela localmente evita
-    # sustos na hora da homologacao.
     image: postgres:18.6-alpine
     container_name: gatuninhas-db
     restart: unless-stopped
@@ -43,11 +39,13 @@ services:
       JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET}
       JWT_ACCESS_EXPIRATION_MS: ${JWT_ACCESS_EXPIRATION_MS:-900000}
       JWT_REFRESH_EXPIRATION_MS: ${JWT_REFRESH_EXPIRATION_MS:-604800000}
+      UPLOAD_DIR: ${UPLOAD_DIR}
     ports:
       - "${SERVER_PORT:-8080}:8080"
       - "5005:5005"
     volumes:
       - .:/app
+      - ${UPLOAD_HOST_DIR:-./uploads}:/app/uploads
     networks:
       - gatuninhas-net
 
@@ -57,3 +55,4 @@ networks:
 
 volumes:
   gatuninhas_pgdata:
+  kitty_uploads:

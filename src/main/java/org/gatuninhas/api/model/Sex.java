@@ -2,15 +2,13 @@ package org.gatuninhas.api.model;
 
 public enum Sex {
 	
-	MALE("M", "masculino"),
-	FEMALE("F", "feminino"),
-	INTERSX("I", "intersexo");
+	MALE("masculino"),
+	FEMALE("feminino"),
+	INTERSEX("intersexo");
 	
-	public final String CODE;
 	public final String DESCRIPTION;
 	
-	Sex(String code, String description) {
-        CODE = code;
+	Sex(String description) {
         DESCRIPTION = description;
     }
 

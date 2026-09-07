@@ -7,5 +7,5 @@
   |___/                                                          
 
 
-${spring.application.name} - ${spring.application.version} by (vamos descolar um nome pro time!)
+${spring.application.name} - ${spring.application.version} by gatinh@s-IFRS
 Powered by Spring Boot ${spring-boot.version}
