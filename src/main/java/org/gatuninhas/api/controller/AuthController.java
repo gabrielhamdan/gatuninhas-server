@@ -13,6 +13,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 import java.time.Duration;
 
 import org.gatuninhas.api.dto.LoginRequest;
@@ -23,6 +26,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
+@Tag(name = "Autenticação", description = "Login, refresh e logout de usuários")
 @RestController
 @RequestMapping("/auth")
 @RequiredArgsConstructor
@@ -34,6 +38,7 @@ public class AuthController {
     
     private final Environment environment;
 
+    @Operation(summary = "Login", description = "Autentica o usuário e retorna o access token; o refresh token retorna num cookie httpOnly.")
     @PostMapping("/login")
     public ResponseEntity<TokenResponse> login(@Valid @RequestBody LoginRequest request, HttpServletResponse response) {
     	var tokenPair = authService.login(request);
@@ -41,6 +46,7 @@ public class AuthController {
         return ResponseEntity.ok(TokenResponse.of(tokenPair.accessToken(), tokenPair.accessExp()));
     }
 
+    @Operation(summary = "Refresh token", description = "Retorna um novo token de acesso quando provido de um refresh token válido.")
     @PostMapping("/refresh")
     public ResponseEntity<TokenResponse> refresh(@CookieValue(REFRESH_COOKIE) String refreshToken, HttpServletResponse response) {
     	var tokenPair = authService.refresh(refreshToken);
@@ -48,6 +54,8 @@ public class AuthController {
         return ResponseEntity.ok(TokenResponse.of(tokenPair.accessToken(), tokenPair.accessExp()));
     }
 
+    
+    @Operation(summary = "Logout", description = "Encerra a sessão do usuário.")
     @PostMapping("/logout")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void logout(@CookieValue(value = REFRESH_COOKIE, required = false) String refreshToken, HttpServletResponse response) {
