@@ -39,11 +39,13 @@ services:
       JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-jwt_refresh_secret}
       JWT_ACCESS_EXPIRATION_MS: ${JWT_ACCESS_EXPIRATION_MS:-900000}
       JWT_REFRESH_EXPIRATION_MS: ${JWT_REFRESH_EXPIRATION_MS:-604800000}
+      UPLOAD_DIR: ${UPLOAD_DIR}
     ports:
       - "${SERVER_PORT:-8080}:8080"
       - "5005:5005"
     volumes:
       - .:/app
+      - ${UPLOAD_HOST_DIR:-./uploads}:/app/uploads
     networks:
       - gatuninhas-net
 
@@ -53,3 +55,4 @@ networks:
 
 volumes:
   gatuninhas_pgdata:
+  kitty_uploads:
