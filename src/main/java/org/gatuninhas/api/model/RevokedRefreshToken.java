@@ -19,40 +19,24 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-/**
- * Refresh tokens sao persistidos para que possam ser revogados/rotacionados
- * (logout, troca de senha, comprometimento do token) sem depender apenas da
- * expiracao natural do JWT.
- */
 @Entity
-@Table(name = "refresh_tokens")
+@Table(name = "revoked_refresh_tokens")
 @Getter
 @Setter
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
 @EqualsAndHashCode(of = "id")
-public class RefreshToken {
+public class RevokedRefreshToken {
 
-    @Id
+	@Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @Column(nullable = false, unique = true, length = 512)
-    private String token;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_id", nullable = false)
-    private User user;
+    @Column(name = "jti", nullable = false, unique = true)
+    private String jti;
 
     @Column(name = "expiry_date", nullable = false)
-    private Instant expiryDate;
+    private Instant expiryDate;    
 
-    @Column(nullable = false)
-    @Builder.Default
-    private boolean revoked = false;
-
-    public boolean isExpired() {
-        return expiryDate.isBefore(Instant.now());
-    }
 }

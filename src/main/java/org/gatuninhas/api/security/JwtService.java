@@ -61,13 +61,12 @@ public class JwtService {
         return decoded.getSubject();
     }
 
-    public String parseAndValidateRefreshToken(String token) {
-        DecodedJWT decoded = JWT.require(refreshAlgorithm())
+    public DecodedJWT parseAndValidateRefreshToken(String token) {
+        return JWT.require(refreshAlgorithm())
                 .withIssuer(ISSUER)
                 .withClaim(CLAIM_TYPE, TYPE_REFRESH)
                 .build()
                 .verify(token);
-        return decoded.getSubject();
     }
 
     public boolean isTokenValid(String token, boolean isRefreshToken) {
@@ -83,8 +82,12 @@ public class JwtService {
         }
     }
 
+    public long getAccessExpirationMs() {
+        return jwtProperties.accessExpirationMs();
+    }
+
     public long getRefreshExpirationMs() {
-        return jwtProperties.refreshExpirationMs();
+    	return jwtProperties.refreshExpirationMs();
     }
 
     public Instant refreshExpiryFromNow() {

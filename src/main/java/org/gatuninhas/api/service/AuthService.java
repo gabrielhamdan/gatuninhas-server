@@ -2,23 +2,21 @@ package org.gatuninhas.api.service;
 
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.HttpStatus;
 
 import org.gatuninhas.api.dto.LoginRequest;
-import org.gatuninhas.api.dto.RegisterRequest;
-import org.gatuninhas.api.dto.TokenResponse;
-import org.gatuninhas.api.model.RefreshToken;
-import org.gatuninhas.api.model.Role;
+import org.gatuninhas.api.dto.TokenPair;
+import org.gatuninhas.api.model.RevokedRefreshToken;
 import org.gatuninhas.api.model.User;
-import org.gatuninhas.api.repository.RefreshTokenRepository;
+import org.gatuninhas.api.repository.RevokedRefreshTokensRepository;
 import org.gatuninhas.api.repository.UserRepository;
 import org.gatuninhas.api.security.JwtService;
 
 import com.auth0.jwt.exceptions.JWTVerificationException;
+import com.auth0.jwt.interfaces.DecodedJWT;
 
 import lombok.RequiredArgsConstructor;
 
@@ -26,86 +24,58 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class AuthService {
 
-    private final UserRepository userRepository;
-    private final RefreshTokenRepository refreshTokenRepository;
-    private final PasswordEncoder passwordEncoder;
-    private final AuthenticationManager authenticationManager;
-    private final JwtService jwtService;
+	private final UserRepository userRepository;
+	private final RevokedRefreshTokensRepository revokedRefreshTokenRepository;
+	private final AuthenticationManager authenticationManager;
+	private final JwtService jwtService;
 
-    @Transactional
-    public void register(RegisterRequest request) {
-        if (userRepository.existsByEmail(request.email())) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Já existe um usuário com este e-mail");
-        }
+	@Transactional
+	public TokenPair login(LoginRequest request) {
+		authenticationManager
+				.authenticate(new UsernamePasswordAuthenticationToken(request.email(), request.password()));
 
-        User user = User.builder()
-                .name(request.name())
-                .email(request.email())
-                .password(passwordEncoder.encode(request.password()))
-                .role(Role.USER)
-                .build();
+		User user = userRepository.findByEmail(request.email())
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Credenciais inválidas"));
 
-        userRepository.save(user);
-    }
+		return issueTokenPair(user);
+	}
 
-    @Transactional
-    public TokenResponse login(LoginRequest request) {
-        authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(request.email(), request.password()));
+	@Transactional
+	public TokenPair refresh(String refreshToken) {
+		DecodedJWT jwt;
+		try {
+			jwt = jwtService.parseAndValidateRefreshToken(refreshToken);
+		} catch (JWTVerificationException e) {
+			throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Refresh token inválido ou expirado");
+		}
 
-        User user = userRepository.findByEmail(request.email())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Credenciais inválidas"));
+		RevokedRefreshToken revokedRefreshToken = revokedRefreshTokenRepository.findByJti(jwt.getId()).orElse(null);
 
-        return issueTokenPair(user);
-    }
+		if (revokedRefreshToken != null) {
+			throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Refresh token revogado");
+		}
 
-    @Transactional
-    public TokenResponse refresh(String refreshTokenValue) {
-        String email;
-        try {
-            email = jwtService.parseAndValidateRefreshToken(refreshTokenValue);
-        } catch (JWTVerificationException e) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Refresh token inválido ou expirado");
-        }
+		User user = userRepository.findByEmail(jwt.getSubject())
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Usuário não encontrado"));
 
-        RefreshToken stored = refreshTokenRepository.findByToken(refreshTokenValue)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Refresh token desconhecido"));
+		revokedRefreshTokenRepository
+				.save(RevokedRefreshToken.builder().jti(jwt.getId()).expiryDate(jwt.getExpiresAtAsInstant()).build());
 
-        if (stored.isRevoked() || stored.isExpired()) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Refresh token revogado ou expirado");
-        }
+		return issueTokenPair(user);
+	}
 
-        User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Usuário não encontrado"));
+	@Transactional
+	public void logout(String refreshToken) {
+		DecodedJWT decodedRefreshToken = jwtService.parseAndValidateRefreshToken(refreshToken);
 
-        // rotacao: revoga o token usado e emite um par novo
-        stored.setRevoked(true);
-        refreshTokenRepository.save(stored);
+		RevokedRefreshToken revokedRefreshToken = RevokedRefreshToken.builder().jti(decodedRefreshToken.getId())
+				.expiryDate(decodedRefreshToken.getExpiresAtAsInstant()).build();
 
-        return issueTokenPair(user);
-    }
+		revokedRefreshTokenRepository.save(revokedRefreshToken);
+	}
 
-    @Transactional
-    public void logout(String refreshTokenValue) {
-        refreshTokenRepository.findByToken(refreshTokenValue)
-                .ifPresent(token -> {
-                    token.setRevoked(true);
-                    refreshTokenRepository.save(token);
-                });
-    }
+	private TokenPair issueTokenPair(User user) {
+		return TokenPair.of(jwtService.generateAccessToken(user), jwtService.generateRefreshToken(user), jwtService.getAccessExpirationMs(), jwtService.getRefreshExpirationMs());
+	}
 
-    private TokenResponse issueTokenPair(User user) {
-        String accessToken = jwtService.generateAccessToken(user);
-        String refreshTokenValue = jwtService.generateRefreshToken(user);
-
-        RefreshToken refreshToken = RefreshToken.builder()
-                .token(refreshTokenValue)
-                .user(user)
-                .expiryDate(jwtService.refreshExpiryFromNow())
-                .revoked(false)
-                .build();
-        refreshTokenRepository.save(refreshToken);
-
-        return TokenResponse.of(accessToken, refreshTokenValue, jwtService.getRefreshExpirationMs());
-    }
 }
