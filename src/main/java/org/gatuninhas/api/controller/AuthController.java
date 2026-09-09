@@ -1,19 +1,25 @@
 package org.gatuninhas.api.controller;
 
+import org.springframework.core.env.Environment;
+import org.springframework.core.env.Profiles;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.time.Duration;
+
 import org.gatuninhas.api.dto.LoginRequest;
-import org.gatuninhas.api.dto.RefreshTokenRequest;
-import org.gatuninhas.api.dto.RegisterRequest;
 import org.gatuninhas.api.dto.TokenResponse;
 import org.gatuninhas.api.service.AuthService;
 
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
@@ -21,28 +27,56 @@ import lombok.RequiredArgsConstructor;
 @RequestMapping("/auth")
 @RequiredArgsConstructor
 public class AuthController {
+	
+	private static final String REFRESH_COOKIE = "gtn_rftkn_ck";
 
     private final AuthService authService;
-
-    @PostMapping("/register")
-    @ResponseStatus(HttpStatus.CREATED)
-    public void register(@Valid @RequestBody RegisterRequest request) {
-        authService.register(request);
-    }
+    
+    private final Environment environment;
 
     @PostMapping("/login")
-    public ResponseEntity<TokenResponse> login(@Valid @RequestBody LoginRequest request) {
-        return ResponseEntity.ok(authService.login(request));
+    public ResponseEntity<TokenResponse> login(@Valid @RequestBody LoginRequest request, HttpServletResponse response) {
+    	var tokenPair = authService.login(request);
+    	setRefreshCookie(response, tokenPair.refreshToken(), tokenPair.refreshExp());
+        return ResponseEntity.ok(TokenResponse.of(tokenPair.accessToken(), tokenPair.accessExp()));
     }
 
     @PostMapping("/refresh")
-    public ResponseEntity<TokenResponse> refresh(@Valid @RequestBody RefreshTokenRequest request) {
-        return ResponseEntity.ok(authService.refresh(request.refreshToken()));
+    public ResponseEntity<TokenResponse> refresh(@CookieValue(REFRESH_COOKIE) String refreshToken, HttpServletResponse response) {
+    	var tokenPair = authService.refresh(refreshToken);
+        setRefreshCookie(response, tokenPair.refreshToken(), tokenPair.refreshExp());
+        return ResponseEntity.ok(TokenResponse.of(tokenPair.accessToken(), tokenPair.accessExp()));
     }
 
     @PostMapping("/logout")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void logout(@Valid @RequestBody RefreshTokenRequest request) {
-        authService.logout(request.refreshToken());
+    public void logout(@CookieValue(value = REFRESH_COOKIE, required = false) String refreshToken, HttpServletResponse response) {
+    	if (refreshToken != null) authService.logout(refreshToken);
+        clearRefreshCookie(response);
     }
+    
+    private void setRefreshCookie(HttpServletResponse response, String token, long maxAgeMs) {
+        ResponseCookie cookie = ResponseCookie.from(REFRESH_COOKIE, token)
+                .httpOnly(true)
+                .secure(!environment.acceptsProfiles(Profiles.of("dev")))
+                .sameSite("Strict")
+                .path("/auth")
+                .maxAge(Duration.ofMillis(maxAgeMs))
+                .build();
+        
+        response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
+    }
+    
+    private void clearRefreshCookie(HttpServletResponse response) {
+        ResponseCookie cookie = ResponseCookie.from(REFRESH_COOKIE, "")
+                .httpOnly(true)
+                .secure(!environment.acceptsProfiles(Profiles.of("dev")))
+                .sameSite("Strict")
+                .path("/auth")
+                .maxAge(0)
+                .build();
+        
+        response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
+    }
+
 }
