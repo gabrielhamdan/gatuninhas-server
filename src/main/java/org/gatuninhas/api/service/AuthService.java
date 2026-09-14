@@ -7,6 +7,9 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.HttpStatus;
 
+import java.time.Duration;
+import java.time.Instant;
+
 import org.gatuninhas.api.dto.LoginRequest;
 import org.gatuninhas.api.dto.TokenPair;
 import org.gatuninhas.api.model.RevokedRefreshToken;
@@ -48,20 +51,15 @@ public class AuthService {
 		} catch (JWTVerificationException e) {
 			throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Refresh token inválido ou expirado");
 		}
-
-		RevokedRefreshToken revokedRefreshToken = revokedRefreshTokenRepository.findByJti(jwt.getId()).orElse(null);
-
-		if (revokedRefreshToken != null) {
+		
+		if (revokedRefreshTokenRepository.findByJti(jwt.getId()).isPresent())
 			throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Refresh token revogado");
-		}
 
 		User user = userRepository.findByEmail(jwt.getSubject())
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Usuário não encontrado"));
-
-		revokedRefreshTokenRepository
-				.save(RevokedRefreshToken.builder().jti(jwt.getId()).expiryDate(jwt.getExpiresAtAsInstant()).build());
-
-		return issueTokenPair(user);
+		
+		String newAccessToken = jwtService.generateAccessToken(user);
+	    return new TokenPair(newAccessToken, refreshToken, jwtService.getAccessExpirationMs(), Duration.between(Instant.now(), jwt.getExpiresAtAsInstant()).toMillis());
 	}
 
 	@Transactional
