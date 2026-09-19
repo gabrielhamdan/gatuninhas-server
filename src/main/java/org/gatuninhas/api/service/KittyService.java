@@ -6,21 +6,24 @@ import org.gatuninhas.api.dto.ApiPaginationDto;
 import org.gatuninhas.api.dto.CreateKittyRequest;
 import org.gatuninhas.api.dto.KittyDetailResponse;
 import org.gatuninhas.api.dto.ListKittiesResponse;
+import org.gatuninhas.api.dto.UpdateKittyRequest;
 import org.gatuninhas.api.model.Kitty;
 import org.gatuninhas.api.model.KittyImage;
 import org.gatuninhas.api.repository.KittyRepository;
+import org.jspecify.annotations.Nullable;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import jakarta.persistence.EntityNotFoundException;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
 public class KittyService {
 
-	private final KittyImageService kitImageService;
+	private final KittyImageService kittyImageService;
 	
 	private final KittyRepository kittyRepository;
 	
@@ -37,7 +40,7 @@ public class KittyService {
 		return new KittyDetailResponse(kitty);
 	}
 
-	public void create(CreateKittyRequest request) {
+	public KittyDetailResponse create(CreateKittyRequest request) {
 		var kitty = Kitty.builder()
 				.name(request.name())
 				.sex(request.sex())
@@ -48,11 +51,34 @@ public class KittyService {
 		kitty = kittyRepository.save(kitty);
 		
 		if(request.profileImage() != null) {			
-			var kittyImage = kitImageService.saveProfileImage(request.profileImage(), kitty);
+			var kittyImage = kittyImageService.saveProfileImage(request.profileImage(), kitty);
 			
 			kitty.setProfileImage(kittyImage);
 			kitty = kittyRepository.save(kitty);
 		}
+		
+		return new KittyDetailResponse(kitty);
+	}
+	
+	public KittyDetailResponse update(@Valid UpdateKittyRequest request) {
+		var kitty = kittyRepository.findById(request.id()).orElseThrow(EntityNotFoundException::new);
+		
+		kitty.setName(request.name());
+		kitty.setSex(request.sex());
+		kitty.setIntakeNotes(request.intakeNotes());
+		kitty.setTemperament(request.temperament());
+		
+		return new KittyDetailResponse(kittyRepository.save(kitty));
+	}
+	
+	@Transactional
+	public void delete(UUID id) {
+		var kitty = kittyRepository.findById(id).orElseThrow(EntityNotFoundException::new);
+		
+		kitty.setProfileImage(null); // para não conflitar com a deleção em cascata, uma vez que a imagem de perfil já faz parte da lista de imagens da entidade
+		kitty.getKittyImages().forEach(image -> kittyImageService.deleteImage(String.format("%s.%s", image.getId().toString(), image.getExt()))); // deleta os arquivos das imagens
+		
+		kittyRepository.delete(kitty);
 	}
 	
 }
