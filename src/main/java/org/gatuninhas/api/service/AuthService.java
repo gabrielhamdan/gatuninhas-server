@@ -12,6 +12,7 @@ import java.time.Instant;
 
 import org.gatuninhas.api.dto.LoginRequest;
 import org.gatuninhas.api.dto.TokenPair;
+import org.gatuninhas.api.dto.UserDetail;
 import org.gatuninhas.api.model.RevokedRefreshToken;
 import org.gatuninhas.api.model.User;
 import org.gatuninhas.api.repository.RevokedRefreshTokensRepository;
@@ -73,7 +74,7 @@ public class AuthService {
 	}
 
 	private TokenPair issueTokenPair(User user) {
-		return TokenPair.of(jwtService.generateAccessToken(user), jwtService.generateRefreshToken(user), jwtService.getAccessExpirationMs(), jwtService.getRefreshExpirationMs());
+		return TokenPair.of(jwtService.generateAccessToken(user), jwtService.generateRefreshToken(user), jwtService.getAccessExpirationMs(), jwtService.getRefreshExpirationMs(), UserDetail.of(user));
 	}
 
 }

@@ -4,9 +4,10 @@ public record TokenPair(
         String accessToken,
         String refreshToken,
         long accessExp,
-        long refreshExp) {
+        long refreshExp,
+        UserDetail userDetail) {
 
-    public static TokenPair of(String accessToken, String refreshToken, long accessExp, long refreshExp) {
-        return new TokenPair(accessToken, refreshToken, accessExp, refreshExp);
+    public static TokenPair of(String accessToken, String refreshToken, long accessExp, long refreshExp, UserDetail userDetail) {
+        return new TokenPair(accessToken, refreshToken, accessExp, refreshExp, userDetail);
     }
 }
