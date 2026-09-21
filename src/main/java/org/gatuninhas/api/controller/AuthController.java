@@ -1,5 +1,10 @@
 package org.gatuninhas.api.controller;
 
+import java.time.Duration;
+
+import org.gatuninhas.api.dto.LoginRequest;
+import org.gatuninhas.api.dto.TokenResponse;
+import org.gatuninhas.api.service.AuthService;
 import org.springframework.core.env.Environment;
 import org.springframework.core.env.Profiles;
 import org.springframework.http.HttpHeaders;
@@ -15,13 +20,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-
-import java.time.Duration;
-
-import org.gatuninhas.api.dto.LoginRequest;
-import org.gatuninhas.api.dto.TokenResponse;
-import org.gatuninhas.api.service.AuthService;
-
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
