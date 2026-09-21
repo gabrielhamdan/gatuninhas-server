@@ -58,7 +58,7 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(status).body(baseBody(status, message));
     }
     
-    public record ApiErrDto(int err, String msg) {
+    public record ApiErrDto(int err, String message) {
         public ApiErrDto(ApiErrorException e) {
             this(e.getHttpStatus().value(), e.getMessage());
         }
