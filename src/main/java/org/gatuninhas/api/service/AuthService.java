@@ -60,7 +60,7 @@ public class AuthService {
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Usuário não encontrado"));
 		
 		String newAccessToken = jwtService.generateAccessToken(user);
-	    return new TokenPair(newAccessToken, refreshToken, jwtService.getAccessExpirationMs(), Duration.between(Instant.now(), jwt.getExpiresAtAsInstant()).toMillis());
+	    return new TokenPair(newAccessToken, refreshToken, jwtService.getAccessExpirationMs(), Duration.between(Instant.now(), jwt.getExpiresAtAsInstant()).toMillis(), UserDetail.of(user));
 	}
 
 	@Transactional
