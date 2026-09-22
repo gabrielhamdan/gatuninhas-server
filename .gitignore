@@ -5,5 +5,3 @@ target/
 .vscode/
 .DS_Store
 HELP.md
-/.apt_generated/
-/.apt_generated_tests/
