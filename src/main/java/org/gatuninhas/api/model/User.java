@@ -50,7 +50,7 @@ public class User implements UserDetails {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     @Builder.Default
-    private Role role = Role.USER;
+    private UserRole role = UserRole.USER;
 
     @Column(nullable = false)
     @Builder.Default

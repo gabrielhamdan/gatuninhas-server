@@ -1,7 +1,7 @@
 package org.gatuninhas.api.service;
 
 import org.gatuninhas.api.dto.RegisterRequest;
-import org.gatuninhas.api.model.Role;
+import org.gatuninhas.api.model.UserRole;
 import org.gatuninhas.api.model.User;
 import org.gatuninhas.api.repository.UserRepository;
 import org.springframework.http.HttpStatus;
@@ -30,7 +30,7 @@ public class UserService {
                 .name(request.name())
                 .email(request.email())
                 .password(passwordEncoder.encode(request.password()))
-                .role(Role.USER)
+                .role(UserRole.USER)
                 .build();
 
         userRepository.save(user);

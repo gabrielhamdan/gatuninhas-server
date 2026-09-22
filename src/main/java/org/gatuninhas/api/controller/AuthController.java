@@ -1,5 +1,6 @@
 package org.gatuninhas.api.controller;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.env.Environment;
 import org.springframework.core.env.Profiles;
 import org.springframework.http.HttpHeaders;
@@ -19,7 +20,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import java.time.Duration;
 
 import org.gatuninhas.api.dto.LoginRequest;
-import org.gatuninhas.api.dto.TokenResponse;
+import org.gatuninhas.api.dto.LoginResponse;
 import org.gatuninhas.api.service.AuthService;
 
 import jakarta.servlet.http.HttpServletResponse;
@@ -37,21 +38,24 @@ public class AuthController {
     private final AuthService authService;
     
     private final Environment environment;
+    
+    @Value("${server.servlet.context-path}/auth")
+    private String refreshCookiePath;
 
     @Operation(summary = "Login", description = "Autentica o usuário e retorna o access token; o refresh token retorna num cookie httpOnly.")
     @PostMapping("/login")
-    public ResponseEntity<TokenResponse> login(@Valid @RequestBody LoginRequest request, HttpServletResponse response) {
+    public ResponseEntity<LoginResponse> login(@Valid @RequestBody LoginRequest request, HttpServletResponse response) {
     	var tokenPair = authService.login(request);
     	setRefreshCookie(response, tokenPair.refreshToken(), tokenPair.refreshExp());
-        return ResponseEntity.ok(TokenResponse.of(tokenPair.accessToken(), tokenPair.accessExp()));
+        return ResponseEntity.ok(LoginResponse.of(tokenPair.accessToken(), tokenPair.accessExp(), tokenPair.userDetail()));
     }
 
     @Operation(summary = "Refresh token", description = "Retorna um novo token de acesso quando provido de um refresh token válido.")
     @PostMapping("/refresh")
-    public ResponseEntity<TokenResponse> refresh(@CookieValue(REFRESH_COOKIE) String refreshToken, HttpServletResponse response) {
+    public ResponseEntity<LoginResponse> refresh(@CookieValue(REFRESH_COOKIE) String refreshToken, HttpServletResponse response) {
     	var tokenPair = authService.refresh(refreshToken);
         setRefreshCookie(response, tokenPair.refreshToken(), tokenPair.refreshExp());
-        return ResponseEntity.ok(TokenResponse.of(tokenPair.accessToken(), tokenPair.accessExp()));
+        return ResponseEntity.ok(LoginResponse.of(tokenPair.accessToken(), tokenPair.accessExp(), tokenPair.userDetail()));
     }
 
     
@@ -68,7 +72,7 @@ public class AuthController {
                 .httpOnly(true)
                 .secure(!environment.acceptsProfiles(Profiles.of("dev")))
                 .sameSite("Strict")
-                .path("/auth")
+                .path(refreshCookiePath)
                 .maxAge(Duration.ofMillis(maxAgeMs))
                 .build();
         
@@ -80,7 +84,7 @@ public class AuthController {
                 .httpOnly(true)
                 .secure(!environment.acceptsProfiles(Profiles.of("dev")))
                 .sameSite("Strict")
-                .path("/auth")
+                .path(refreshCookiePath)
                 .maxAge(0)
                 .build();
         

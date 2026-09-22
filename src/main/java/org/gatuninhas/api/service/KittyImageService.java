@@ -37,7 +37,7 @@ public class KittyImageService {
 	}
 	
 	public KittyImage saveProfileImage(MultipartFile imageFile, Kitty kitty) {
-		String ext = FilenameUtils.getExtension(imageFile.getOriginalFilename());
+		var ext = FilenameUtils.getExtension(imageFile.getOriginalFilename());
 
 		if (!SUPPORTED_EXT.contains(ext))
 			throw new IllegalArgumentException("Extensão de imagem inválida");
@@ -59,7 +59,7 @@ public class KittyImageService {
 	}
 
 	public Resource findByFileName(String fileName) {
-		Path path = Paths.get(UPLOAD_DIR, fileName);
+		var path = Paths.get(UPLOAD_DIR, fileName);
 		Resource resource;
 
 		try {
@@ -72,6 +72,13 @@ public class KittyImageService {
 			throw new EntityNotFoundException("Imagem não encontrada");
 
 		return resource;
+	}
+	
+	public void deleteImage(String fileName) {
+		var f = Paths.get(UPLOAD_DIR, fileName).toFile();
+		
+		if (f.exists())
+			f.delete();
 	}
 
 }
