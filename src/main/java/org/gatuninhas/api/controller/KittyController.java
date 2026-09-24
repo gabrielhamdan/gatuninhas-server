@@ -19,13 +19,14 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import jakarta.websocket.server.PathParam;
+import org.springframework.web.bind.annotation.PathVariable;
 import lombok.RequiredArgsConstructor;
 
 @Tag(name = "Cadastro de gatinhos", description = "CRUD principal relacionado ao cadastro de gatinhos")
@@ -44,25 +45,25 @@ public class KittyController {
 	
 	@Operation(summary = "Pesquisa gatinho", description = "Pesquisa um gatinho por ID.")
 	@GetMapping("/{id}")
-	public ResponseEntity<KittyDetailResponse> findById(@PathParam("id") UUID id) {
+	public ResponseEntity<KittyDetailResponse> findById(@PathVariable("id") UUID id) {
 		return ResponseEntity.ok(kittyService.findById(id));
 	}
 	
 	@Operation(summary = "Cadastra gatinho", description = "Cadastra um novo gatinho.")
 	@PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-	public ResponseEntity<KittyDetailResponse> create(@ModelAttribute @Valid CreateKittyRequest request) {
+	public ResponseEntity<KittyDetailResponse> create(@Valid @ModelAttribute CreateKittyRequest request) {
 		return ResponseEntity.status(HttpStatus.CREATED).body(kittyService.create(request));
 	}
 	
 	@Operation(summary = "Altera gatinho", description = "Altera o cadastro de um gatinho.")
 	@PutMapping
-	public ResponseEntity<KittyDetailResponse> update(@Valid UpdateKittyRequest request) {
+	public ResponseEntity<KittyDetailResponse> update(@Valid @RequestBody UpdateKittyRequest request) {
 		return ResponseEntity.ok(kittyService.update(request));
 	}
 	
 	@Operation(summary = "Exclui gatinho", description = "Exclui um gatinho do sistema.")
 	@DeleteMapping("/{id}")
-	public ResponseEntity<ApiGenericResponse> delete(@PathParam("id") UUID id) {
+	public ResponseEntity<ApiGenericResponse> delete(@PathVariable("id") UUID id) {
 		kittyService.delete(id);
 		
 		return ResponseEntity.status(HttpStatus.OK).body(new ApiGenericResponse(

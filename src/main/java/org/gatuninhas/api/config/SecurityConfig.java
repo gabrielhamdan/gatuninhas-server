@@ -4,6 +4,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
 import org.springframework.core.env.Profiles;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.Customizer;
@@ -23,6 +24,7 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import java.util.List;
 
 import org.gatuninhas.api.security.CustomUserDetailsService;
+import org.gatuninhas.api.security.JwtAuthenticationEntryPoint;
 import org.gatuninhas.api.security.JwtAuthenticationFilter;
 
 import lombok.RequiredArgsConstructor;
@@ -34,6 +36,10 @@ public class SecurityConfig {
 
 	private static final String[] PUBLIC_ENDPOINTS = {
 	        "/auth/**",
+	};
+	
+	private static final String[] PUBLIC_GET_ENDPOINTS = {
+			"/kitty-images/**"
 	};
 
 	private static final String[] DEBUG_ENDPOINTS = {
@@ -50,6 +56,7 @@ public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final CustomUserDetailsService userDetailsService;
+    private final JwtAuthenticationEntryPoint jwtAuthenticationEntryPoint;
 
     @Bean
     public PasswordEncoder passwordEncoder() {
@@ -75,9 +82,11 @@ public class SecurityConfig {
         http
         	.cors(Customizer.withDefaults())
             .csrf(AbstractHttpConfigurer::disable)
+            .exceptionHandling(ex -> ex.authenticationEntryPoint(jwtAuthenticationEntryPoint))
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> {
-                auth.requestMatchers(PUBLIC_ENDPOINTS).permitAll();
+                auth.requestMatchers(PUBLIC_ENDPOINTS).permitAll()
+                	.requestMatchers(HttpMethod.GET, PUBLIC_GET_ENDPOINTS).permitAll();
                 if (isDev) {
                     auth.requestMatchers(DEBUG_ENDPOINTS).permitAll();
                 }
