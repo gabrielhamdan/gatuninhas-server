@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.UUID;
 
 import org.gatuninhas.api.model.Kitty;
+import org.gatuninhas.api.model.KittyImage;
 import org.gatuninhas.api.model.Sex;
 import org.gatuninhas.api.util.WebUtil;
 
@@ -11,10 +12,12 @@ public record KittyDetailResponse(
 		UUID id, 
 		String name, 
 		Sex sex, 
+		KittyDob dob,
 		String profileImage, 
 		List<String> images, 
 		String intakeNotes, 
-		String temperament
+		String temperament,
+		String observations
 	) {
 	
 	public KittyDetailResponse(Kitty kitty) {
@@ -22,12 +25,22 @@ public record KittyDetailResponse(
 			kitty.getId(), 
 			kitty.getName(),
 			kitty.getSex(),
-			kitty.getProfileImage() != null ? WebUtil.toServerUrl("kitty-images", String.format("%s.%s", kitty.getProfileImage().getId(), kitty.getProfileImage().getExt())).toString() : null,
-			kitty.getKittyImages().stream().map(
-					img -> WebUtil.toServerUrl("kitty-images", String.format("%s.%s", img.getId(), img.getExt())).toString()).toList(),
+			KittyDob.of(kitty.getBirthDate()),
+			toImageUrl(kitty.getProfileImage()),
+					kitty.getKittyImages().stream()
+		            .map(img -> toImageUrl(img))
+		            .filter(url -> !url.equals(toImageUrl(kitty.getProfileImage())))
+		            .toList(),
 			kitty.getIntakeNotes(),
-			kitty.getTemperament()
+			kitty.getTemperament(),
+			kitty.getObservations()
 		);
+	}
+	
+	private static String toImageUrl(KittyImage image) {
+	    return image != null
+	        ? WebUtil.toServerUrl("kitty-images", String.format("%s.%s", image.getId(), image.getExt())).toString()
+	        : null;
 	}
 
 }

@@ -4,7 +4,8 @@ public enum Sex {
 	
 	MALE("masculino"),
 	FEMALE("feminino"),
-	INTERSEX("intersexo");
+	INTERSEX("intersexo"),
+	UNKNOWN("desconhecido");
 	
 	public final String DESCRIPTION;
 	

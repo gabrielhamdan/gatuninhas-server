@@ -44,6 +44,8 @@ public class Kitty {
 	@Enumerated(EnumType.STRING)
     private Sex sex;
 	
+	private KittyBirthDate birthDate;
+	
 	@OneToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "profile_image_id")
 	private KittyImage profileImage;
@@ -57,5 +59,8 @@ public class Kitty {
 	
 	@Column(columnDefinition = "TEXT")
 	private String temperament;
+
+	@Column(columnDefinition = "TEXT")
+	private String observations;
 
 }

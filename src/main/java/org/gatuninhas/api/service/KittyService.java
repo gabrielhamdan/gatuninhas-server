@@ -8,6 +8,7 @@ import org.gatuninhas.api.dto.KittyDetailResponse;
 import org.gatuninhas.api.dto.ListKittiesResponse;
 import org.gatuninhas.api.dto.UpdateKittyRequest;
 import org.gatuninhas.api.model.Kitty;
+import org.gatuninhas.api.model.KittyBirthDate;
 import org.gatuninhas.api.model.KittyImage;
 import org.gatuninhas.api.repository.KittyRepository;
 import org.jspecify.annotations.Nullable;
@@ -44,8 +45,15 @@ public class KittyService {
 		var kitty = Kitty.builder()
 				.name(request.name())
 				.sex(request.sex())
+				.birthDate(
+							KittyBirthDate.builder()
+								.precision(request.dob().precision())
+								.date(request.dob().date())
+								.build()
+						)
 				.intakeNotes(request.intakeNotes())
 				.temperament(request.temperament())
+				.observations(request.observations())
 				.build();
 		
 		kitty = kittyRepository.save(kitty);
@@ -65,8 +73,15 @@ public class KittyService {
 		
 		kitty.setName(request.name());
 		kitty.setSex(request.sex());
+		kitty.setBirthDate(
+				KittyBirthDate.builder()
+					.precision(request.dob().precision())
+					.date(request.dob().date())
+					.build()
+			);
 		kitty.setIntakeNotes(request.intakeNotes());
 		kitty.setTemperament(request.temperament());
+		kitty.setObservations(request.observations());
 		
 		return new KittyDetailResponse(kittyRepository.save(kitty));
 	}
