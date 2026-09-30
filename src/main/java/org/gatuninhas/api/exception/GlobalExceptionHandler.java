@@ -53,12 +53,17 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiErrDto> handleErr404(EntityNotFoundException e) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiErrDto(HttpStatus.NOT_FOUND.value(), "Entidade não encontrada."));
     }
+    
+    @ExceptionHandler(ApiErrorException.class)
+    public ResponseEntity<ApiErrDto> handleGenericApiError(ApiErrorException ex) {
+        return ResponseEntity.status(ex.getHttpStatus()).body(new ApiErrDto(ex.getHttpStatus().value(), ex.getMessage()));
+    }
 
     private ResponseEntity<Map<String, Object>> build(HttpStatus status, String message) {
         return ResponseEntity.status(status).body(baseBody(status, message));
     }
     
-    public record ApiErrDto(int err, String message) {
+    public record ApiErrDto(int code, String message) {
         public ApiErrDto(ApiErrorException e) {
             this(e.getHttpStatus().value(), e.getMessage());
         }
