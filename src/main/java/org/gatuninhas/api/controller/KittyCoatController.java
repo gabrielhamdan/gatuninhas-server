@@ -23,6 +23,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -38,10 +39,9 @@ public class KittyCoatController {
 	
 	private final KittyCoatService kittyCoatService;
 	
-	@Operation(summary = "Pesquisa pelagens", description = "Pesquisa todas as pelagens cadastradas e devolve num objeto paginado.")
 	@GetMapping
-	public ResponseEntity<ApiPaginationDto<KittyCoatDetailResponse>> findAll(@PageableDefault(sort = {"id"}) Pageable pageable) {
-		return ResponseEntity.ok(kittyCoatService.findAll(pageable));
+	public ResponseEntity<ApiPaginationDto<KittyCoatDetailResponse>> findAll(@RequestParam(required = false) String type, @PageableDefault(sort = {"type"}) Pageable pageable) {
+	    return ResponseEntity.ok(kittyCoatService.findAll(type, pageable));
 	}
 	
 	@Operation(summary = "Pesquisa pelagem", description = "Pesquisa um tipo de pelagem por ID.")
@@ -51,7 +51,6 @@ public class KittyCoatController {
 	}
 	
 	@Operation(summary = "Cadastra pelagem", description = "Cadastra uma nova pelagem.")
-	@PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
 	public ResponseEntity<KittyCoatDetailResponse> create(@Valid @ModelAttribute KittyCoatRequest request) {
 		return ResponseEntity.status(HttpStatus.CREATED).body(kittyCoatService.create(request));
 	}

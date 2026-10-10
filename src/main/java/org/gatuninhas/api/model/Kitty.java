@@ -14,6 +14,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
@@ -45,6 +46,10 @@ public class Kitty {
     private Sex sex;
 	
 	private KittyBirthDate birthDate;
+	
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "coat_id")
+	private KittyCoat coat;
 	
 	@OneToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "profile_image_id")

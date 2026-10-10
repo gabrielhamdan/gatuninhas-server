@@ -13,6 +13,7 @@ public record UpdateKittyRequest(
 			@NotBlank String name,
 			@NotNull Sex sex,
 			@NotNull @Valid KittyDob dob,
+			@NotNull KittyCoatRequest coat,
 			String intakeNotes,
 			String temperament,
 			String observations

@@ -13,6 +13,7 @@ public record KittyDetailResponse(
 		String name, 
 		Sex sex, 
 		KittyDob dob,
+		KittyCoatDetailResponse coat,
 		String profileImage, 
 		List<String> images, 
 		String intakeNotes, 
@@ -26,6 +27,7 @@ public record KittyDetailResponse(
 			kitty.getName(),
 			kitty.getSex(),
 			KittyDob.of(kitty.getBirthDate()),
+			KittyCoatDetailResponse.of(kitty.getCoat()),
 			toImageUrl(kitty.getProfileImage()),
 					kitty.getKittyImages().stream()
 		            .map(img -> toImageUrl(img))

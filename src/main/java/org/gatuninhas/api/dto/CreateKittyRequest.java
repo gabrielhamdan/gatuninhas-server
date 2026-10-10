@@ -11,6 +11,7 @@ public record CreateKittyRequest(
 			@NotBlank String name,
 			@NotNull Sex sex,
 			@NotNull @Valid KittyDob dob,
+			@NotNull KittyCoatRequest coat,
 			MultipartFile profileImage,
 			String intakeNotes,
 			String temperament,

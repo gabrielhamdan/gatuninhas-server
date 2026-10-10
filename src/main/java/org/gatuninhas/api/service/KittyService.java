@@ -26,6 +26,8 @@ public class KittyService {
 
 	private final KittyImageService kittyImageService;
 	
+	private final KittyCoatService kittyCoatService;
+	
 	private final KittyRepository kittyRepository;
 	
 	public ApiPaginationDto<ListKittiesResponse> findAll(Pageable pageable) {
@@ -41,7 +43,8 @@ public class KittyService {
 		return new KittyDetailResponse(kitty);
 	}
 
-	public KittyDetailResponse create(CreateKittyRequest request) {
+	@Transactional
+	public KittyDetailResponse create(CreateKittyRequest request) {		
 		var kitty = Kitty.builder()
 				.name(request.name())
 				.sex(request.sex())
@@ -51,6 +54,7 @@ public class KittyService {
 								.date(request.dob().date())
 								.build()
 						)
+				.coat(kittyCoatService.findOrCreate(request.coat()))
 				.intakeNotes(request.intakeNotes())
 				.temperament(request.temperament())
 				.observations(request.observations())
@@ -68,6 +72,7 @@ public class KittyService {
 		return new KittyDetailResponse(kitty);
 	}
 	
+	@Transactional
 	public KittyDetailResponse update(@Valid UpdateKittyRequest request) {
 		var kitty = kittyRepository.findById(request.id()).orElseThrow(EntityNotFoundException::new);
 		
@@ -79,6 +84,7 @@ public class KittyService {
 					.date(request.dob().date())
 					.build()
 			);
+		kitty.setCoat(kittyCoatService.findOrCreate(request.coat()));
 		kitty.setIntakeNotes(request.intakeNotes());
 		kitty.setTemperament(request.temperament());
 		kitty.setObservations(request.observations());
