@@ -6,6 +6,7 @@ import org.gatuninhas.api.dto.ApiGenericResponse;
 import org.gatuninhas.api.dto.ApiPaginationDto;
 import org.gatuninhas.api.dto.CreateKittyRequest;
 import org.gatuninhas.api.dto.KittyDetailResponse;
+import org.gatuninhas.api.dto.KittyPersonalityReqRes;
 import org.gatuninhas.api.dto.ListKittiesResponse;
 import org.gatuninhas.api.dto.UpdateKittyRequest;
 import org.gatuninhas.api.service.KittyService;
@@ -67,7 +68,17 @@ public class KittyController {
 		kittyService.delete(id);
 		
 		return ResponseEntity.status(HttpStatus.OK).body(new ApiGenericResponse(
-				HttpStatus.OK, "Gatinho excluído com sucesso"
+				HttpStatus.OK, "Gatinho excluído com sucesso."
+			));
+	}
+	
+	@Operation(summary = "Ajusta personalidade", description = "Ajusta um ou mais traços de personalidade de um gatinho.")
+	@PostMapping("/{id}/personality")
+	public ResponseEntity<ApiGenericResponse> setPersonality(@Valid @RequestBody KittyPersonalityReqRes req) {
+		kittyService.setPersonality(req);
+		
+		return ResponseEntity.status(HttpStatus.OK).body(new ApiGenericResponse(
+				HttpStatus.OK, "Traço de personalidade alterado com sucesso."
 			));
 	}
 	

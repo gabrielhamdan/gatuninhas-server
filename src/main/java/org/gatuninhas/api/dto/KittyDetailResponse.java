@@ -5,6 +5,7 @@ import java.util.UUID;
 
 import org.gatuninhas.api.model.Kitty;
 import org.gatuninhas.api.model.KittyImage;
+import org.gatuninhas.api.model.KittyPersonality;
 import org.gatuninhas.api.model.Sex;
 import org.gatuninhas.api.util.WebUtil;
 
@@ -18,7 +19,8 @@ public record KittyDetailResponse(
 		List<String> images, 
 		String intakeNotes, 
 		String temperament,
-		String observations
+		String observations,
+		KittyPersonalityReqRes personality
 	) {
 	
 	public KittyDetailResponse(Kitty kitty) {
@@ -35,7 +37,8 @@ public record KittyDetailResponse(
 		            .toList(),
 			kitty.getIntakeNotes(),
 			kitty.getTemperament(),
-			kitty.getObservations()
+			kitty.getObservations(),
+			KittyPersonalityReqRes.of(kitty)
 		);
 	}
 	

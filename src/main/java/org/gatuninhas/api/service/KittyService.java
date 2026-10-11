@@ -5,11 +5,14 @@ import java.util.UUID;
 import org.gatuninhas.api.dto.ApiPaginationDto;
 import org.gatuninhas.api.dto.CreateKittyRequest;
 import org.gatuninhas.api.dto.KittyDetailResponse;
+import org.gatuninhas.api.dto.KittyPersonalityReqRes;
 import org.gatuninhas.api.dto.ListKittiesResponse;
 import org.gatuninhas.api.dto.UpdateKittyRequest;
 import org.gatuninhas.api.model.Kitty;
 import org.gatuninhas.api.model.KittyBirthDate;
 import org.gatuninhas.api.model.KittyImage;
+import org.gatuninhas.api.model.KittyPersonality;
+import org.gatuninhas.api.repository.KittyPersonalityRepository;
 import org.gatuninhas.api.repository.KittyRepository;
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.domain.Pageable;
@@ -29,6 +32,8 @@ public class KittyService {
 	private final KittyCoatService kittyCoatService;
 	
 	private final KittyRepository kittyRepository;
+	
+	private final KittyPersonalityRepository kittyPersonalityRepository;
 	
 	public ApiPaginationDto<ListKittiesResponse> findAll(Pageable pageable) {
 		var kitties = kittyRepository.findAll(pageable);
@@ -60,6 +65,7 @@ public class KittyService {
 				.observations(request.observations())
 				.build();
 		
+		kitty.getPersonality().setKitty(kitty);
 		kitty = kittyRepository.save(kitty);
 		
 		if(request.profileImage() != null) {			
@@ -100,6 +106,21 @@ public class KittyService {
 		kitty.getKittyImages().forEach(image -> kittyImageService.deleteImage(String.format("%s.%s", image.getId().toString(), image.getExt()))); // deleta os arquivos das imagens
 		
 		kittyRepository.delete(kitty);
+	}
+
+	@Transactional
+	public void setPersonality(@Valid KittyPersonalityReqRes req) {
+		var kitty = kittyRepository.findById(req.id()).orElseThrow(EntityNotFoundException::new);
+		var personality = kitty.getPersonality();
+
+		if (personality == null) {
+			personality = new KittyPersonality();
+			personality.setKitty(kitty);
+			kitty.setPersonality(personality);
+		}
+
+		personality.update(req);
+		kittyRepository.save(kitty);
 	}
 	
 }

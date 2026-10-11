@@ -68,4 +68,8 @@ public class Kitty {
 	@Column(columnDefinition = "TEXT")
 	private String observations;
 
+	@Builder.Default
+	@OneToOne(mappedBy = "kitty", cascade = CascadeType.ALL, orphanRemoval = true)
+	private KittyPersonality personality = new KittyPersonality();
+
 }
