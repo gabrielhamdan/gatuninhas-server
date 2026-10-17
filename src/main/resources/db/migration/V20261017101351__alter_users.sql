@@ -1,0 +1,4 @@
+ALTER TABLE users ADD COLUMN login VARCHAR(255);
+UPDATE users SET login = email;
+ALTER TABLE users ALTER COLUMN login SET NOT NULL;
+ALTER TABLE users ADD CONSTRAINT uk_users_login UNIQUE (login);

@@ -31,7 +31,7 @@ public class JwtService {
         Instant now = Instant.now();
         return JWT.create()
                 .withIssuer(ISSUER)
-                .withSubject(user.getEmail())
+                .withSubject(user.getLogin())
                 .withClaim(CLAIM_ROLE, user.getRole().name())
                 .withClaim(CLAIM_TYPE, TYPE_ACCESS)
                 .withJWTId(UUID.randomUUID().toString())
@@ -44,7 +44,7 @@ public class JwtService {
         Instant now = Instant.now();
         return JWT.create()
                 .withIssuer(ISSUER)
-                .withSubject(user.getEmail())
+                .withSubject(user.getLogin())
                 .withClaim(CLAIM_TYPE, TYPE_REFRESH)
                 .withJWTId(UUID.randomUUID().toString())
                 .withIssuedAt(now)

@@ -35,10 +35,12 @@ public class AuthService {
 
 	@Transactional
 	public TokenPair login(LoginRequest request) {
+		String login = request.login().toLowerCase();
+		
 		authenticationManager
-				.authenticate(new UsernamePasswordAuthenticationToken(request.email(), request.password()));
+				.authenticate(new UsernamePasswordAuthenticationToken(login, request.password()));
 
-		User user = userRepository.findByEmail(request.email())
+		User user = userRepository.findByLogin(login)
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Credenciais inválidas"));
 
 		return issueTokenPair(user);
@@ -56,7 +58,7 @@ public class AuthService {
 		if (revokedRefreshTokenRepository.findByJti(jwt.getId()).isPresent())
 			throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Refresh token revogado");
 
-		User user = userRepository.findByEmail(jwt.getSubject())
+		User user = userRepository.findByLogin(jwt.getSubject())
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Usuário não encontrado"));
 		
 		String newAccessToken = jwtService.generateAccessToken(user);

@@ -50,10 +50,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         String token = header.substring(PREFIX.length());
 
         try {
-            String email = jwtService.parseAndValidateAccessToken(token);
+            String login = jwtService.parseAndValidateAccessToken(token).toLowerCase();
 
             if (SecurityContextHolder.getContext().getAuthentication() == null) {
-                UserDetails userDetails = userRepository.findByEmail(email).orElse(null);
+                UserDetails userDetails = userRepository.findByLogin(login).orElse(null);
 
                 if (userDetails != null && userDetails.isEnabled()) {
                     UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(

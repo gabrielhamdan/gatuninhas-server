@@ -36,6 +36,7 @@ public class SecurityConfig {
 
 	private static final String[] PUBLIC_ENDPOINTS = {
 	        "/auth/**",
+	        "/user/register"
 	};
 	
 	private static final String[] PUBLIC_GET_ENDPOINTS = {
