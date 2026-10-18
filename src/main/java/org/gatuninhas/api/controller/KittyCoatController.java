@@ -15,6 +15,7 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -57,12 +58,14 @@ public class KittyCoatController {
 	
 	@Operation(summary = "Altera pelagem", description = "Altera o tipo de pelagem.")
 	@PutMapping
+	@PreAuthorize("hasRole('ADMIN')")
 	public ResponseEntity<KittyCoatDetailResponse> update(@Valid @RequestBody KittyCoatRequest request) {
 		return ResponseEntity.ok(kittyCoatService.update(request));
 	}
 	
 	@Operation(summary = "Exclui pelagem", description = "Exclui um tipo de pelagem do sistema.")
 	@DeleteMapping("/{id}")
+	@PreAuthorize("hasRole('ADMIN')")
 	public ResponseEntity<ApiGenericResponse> delete(@PathVariable("id") Long id) {
 		kittyCoatService.delete(id);
 		

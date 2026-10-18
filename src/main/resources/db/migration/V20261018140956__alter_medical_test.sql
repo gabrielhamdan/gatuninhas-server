@@ -1,0 +1,1 @@
+ALTER TABLE medical_tests RENAME COLUMN proof_document_path TO attachment;

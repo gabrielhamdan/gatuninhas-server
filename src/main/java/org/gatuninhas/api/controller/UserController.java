@@ -6,10 +6,12 @@ import org.gatuninhas.api.dto.ChangeUserPasswordRequest;
 import org.gatuninhas.api.dto.CompleteRegistrationRequest;
 import org.gatuninhas.api.dto.CreateInvitationRequest;
 import org.gatuninhas.api.dto.ListUsersResponse;
+import org.gatuninhas.api.dto.RecoverUserPasswordRequest;
 import org.gatuninhas.api.dto.ResetUserPasswordRequest;
 import org.gatuninhas.api.dto.SetUserEnabledRequest;
 import org.gatuninhas.api.dto.UpdateUserRequest;
 import org.gatuninhas.api.dto.UserDetail;
+import org.gatuninhas.api.dto.UserInvitationDetail;
 import org.gatuninhas.api.model.User;
 import org.gatuninhas.api.service.UserService;
 import org.springframework.data.domain.Pageable;
@@ -19,6 +21,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -55,8 +58,8 @@ public class UserController {
 
 	@Operation(summary = "Recupera senha", description = "Envia e-mail para recuperação de senha caso o e-mail informado esteja cadastrado para algum usuário ativo.")
 	@PostMapping("/recover-password")
-	public ResponseEntity<ApiGenericResponse> recoverPassword(String email) {
-		userService.recoverPassword(email);
+	public ResponseEntity<ApiGenericResponse> recoverPassword(@Valid @RequestBody RecoverUserPasswordRequest request) {
+		userService.recoverPassword(request);
 		return ResponseEntity.ok(new ApiGenericResponse(HttpStatus.OK, "E-mail para redefinição de senha enviado com sucesso."));
 	}
 
@@ -86,6 +89,12 @@ public class UserController {
     public ResponseEntity<ApiGenericResponse> invite(@Valid @RequestBody CreateInvitationRequest request) {
 		userService.invite(request);
         return ResponseEntity.ok(new ApiGenericResponse(HttpStatus.OK, "Usuário cadastrado com sucesso."));
+    }
+	
+	@Operation(summary = "Conclui pré-cadastro", description = "Conclui o pré-cadastro de um usuário com um link de cadastro válido.")
+    @PostMapping("/register/{token}")
+    public ResponseEntity<UserInvitationDetail> acceptInvitation(@PathVariable("token") String token) {
+        return ResponseEntity.ok(userService.acceptInvitation(token));
     }
 
 	@Operation(summary = "Cadastra usuário", description = "Finaliza o cadastro de um usuário com um link de cadastro válido.")

@@ -10,10 +10,12 @@ import org.gatuninhas.api.dto.ChangeUserPasswordRequest;
 import org.gatuninhas.api.dto.CompleteRegistrationRequest;
 import org.gatuninhas.api.dto.CreateInvitationRequest;
 import org.gatuninhas.api.dto.ListUsersResponse;
+import org.gatuninhas.api.dto.RecoverUserPasswordRequest;
 import org.gatuninhas.api.dto.ResetUserPasswordRequest;
 import org.gatuninhas.api.dto.SetUserEnabledRequest;
 import org.gatuninhas.api.dto.UpdateUserRequest;
 import org.gatuninhas.api.dto.UserDetail;
+import org.gatuninhas.api.dto.UserInvitationDetail;
 import org.gatuninhas.api.exception.ApiErrorException;
 import org.gatuninhas.api.model.PasswordResetToken;
 import org.gatuninhas.api.model.User;
@@ -74,8 +76,8 @@ public class UserService {
 	}
 	
 	@Transactional
-	public void recoverPassword(String email) {
-		var user = userRepository.findByEmail(email).orElse(null);
+	public void recoverPassword(RecoverUserPasswordRequest request) {
+		var user = userRepository.findByEmail(request.email()).orElse(null);
 		
 		if (user == null || !user.isEnabled())
 			return;
@@ -91,7 +93,7 @@ public class UserService {
 		passwordResetTokenRepository.save(pwdReset);
 		
 		mailService.send(
-				email,
+				request.email(),
                 "[Gatuninhas] Redefinição de senha",
                 "password-reset",
                 Map.of("name", user.getName(), "link", frontendUrl + "/recover-pwd/" + token, "expiresIn", DurationFormatter.humanize(passwordResetValidity)));
@@ -189,5 +191,12 @@ public class UserService {
 
         invitationRepository.delete(invitation);
     }
+
+	public UserInvitationDetail acceptInvitation(String token) {
+		UserInvitation invitation = invitationRepository.findByTokenHash(SecureTokens.hash(token))
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Link inválido ou expirado"));
+		
+		return UserInvitationDetail.of(invitation);
+	}
 	
 }

@@ -10,11 +10,8 @@ import org.gatuninhas.api.dto.ListKittiesResponse;
 import org.gatuninhas.api.dto.UpdateKittyRequest;
 import org.gatuninhas.api.model.Kitty;
 import org.gatuninhas.api.model.KittyBirthDate;
-import org.gatuninhas.api.model.KittyImage;
 import org.gatuninhas.api.model.KittyPersonality;
-import org.gatuninhas.api.repository.KittyPersonalityRepository;
 import org.gatuninhas.api.repository.KittyRepository;
-import org.jspecify.annotations.Nullable;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,9 +29,7 @@ public class KittyService {
 	private final KittyCoatService kittyCoatService;
 	
 	private final KittyRepository kittyRepository;
-	
-	private final KittyPersonalityRepository kittyPersonalityRepository;
-	
+		
 	public ApiPaginationDto<ListKittiesResponse> findAll(Pageable pageable) {
 		var kitties = kittyRepository.findAll(pageable);
 		
@@ -66,6 +61,7 @@ public class KittyService {
 				.build();
 		
 		kitty.getPersonality().setKitty(kitty);
+		kitty.getClinicalHistory().setKitty(kitty);
 		kitty = kittyRepository.save(kitty);
 		
 		if(request.profileImage() != null) {			

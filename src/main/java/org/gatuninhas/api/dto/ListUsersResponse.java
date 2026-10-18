@@ -7,7 +7,7 @@ import org.gatuninhas.api.model.User;
 public record ListUsersResponse(
 			UUID id,
 			String name,
-			boolean enaled
+			boolean enabled
 		) {
 
 	public ListUsersResponse(User user) {

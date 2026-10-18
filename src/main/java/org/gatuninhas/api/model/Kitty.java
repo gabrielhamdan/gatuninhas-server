@@ -71,5 +71,9 @@ public class Kitty {
 	@Builder.Default
 	@OneToOne(mappedBy = "kitty", cascade = CascadeType.ALL, orphanRemoval = true)
 	private KittyPersonality personality = new KittyPersonality();
+	
+	@Builder.Default
+	@OneToOne(mappedBy = "kitty", cascade = CascadeType.ALL, orphanRemoval = true)
+	private KittyClinicalHistory clinicalHistory = new KittyClinicalHistory();
 
 }
