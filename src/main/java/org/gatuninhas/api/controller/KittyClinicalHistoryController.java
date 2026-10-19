@@ -10,7 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -35,7 +35,7 @@ public class KittyClinicalHistoryController {
 	}
 	
 	@Operation(summary = "Pesquisa histórico", description = "Pesquisa o histórico de um gatinho com seu ID.")
-	@PostMapping("/signs")
+	@PutMapping("/signs")
 	public ResponseEntity<ApiGenericResponse> updateSigns(@Valid @RequestBody ClinicalSignsUpdateRequest request) {
 		clinicalHistoryService.updateSigns(request);
 		return ResponseEntity.ok(new ApiGenericResponse(HttpStatus.OK, "Sinal alterado com sucesso"));

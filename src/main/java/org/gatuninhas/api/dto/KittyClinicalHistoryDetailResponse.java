@@ -11,7 +11,8 @@ public record KittyClinicalHistoryDetailResponse(
 			ClinicalSigns clinicalSigns,
 			List<MedicalTreatmentDetailResponse> medicalTreatments,
 			List<MedicalConditionDetailResponse> medicalConditions,
-			List<MedicalTestDetailResponse> medicalTests
+			List<MedicalTestDetailResponse> medicalTests,
+			List<MedicalPrescriptionDetailResponse> medicalPrescriptions
 		) {
 
 	public static KittyClinicalHistoryDetailResponse of(KittyClinicalHistory history) {
@@ -20,7 +21,8 @@ public record KittyClinicalHistoryDetailResponse(
 					history.getClinicalSigns(),
 					MedicalTreatmentDetailResponse.of(history.getMedicalTreatments()),
 					MedicalConditionDetailResponse.of(history.getMedicalConditions()),
-					MedicalTestDetailResponse.of(history.getMedicalTests())
+					MedicalTestDetailResponse.of(history.getMedicalTests()),
+					MedicalPrescriptionDetailResponse.of(history.getMedicalPrescriptions())
 				);
 	}
 	

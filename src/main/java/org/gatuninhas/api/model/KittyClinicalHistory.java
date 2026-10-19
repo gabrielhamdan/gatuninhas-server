@@ -51,4 +51,8 @@ public class KittyClinicalHistory {
             cascade = CascadeType.ALL, orphanRemoval = true)
     private List<MedicalTest> medicalTests = new ArrayList<>();
     
+    @OneToMany(mappedBy = "clinicalHistory",
+            cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<MedicalPrescription> medicalPrescriptions = new ArrayList<>();
+    
 }
