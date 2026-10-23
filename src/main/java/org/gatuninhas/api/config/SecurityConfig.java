@@ -37,6 +37,7 @@ public class SecurityConfig {
 	private static final String[] PUBLIC_ENDPOINTS = {
 	        "/auth/**",
 	        "/user/register",
+	        "/user/register/**",
 	        "/user/recover-password",
 	        "/user/reset-password"
 	};

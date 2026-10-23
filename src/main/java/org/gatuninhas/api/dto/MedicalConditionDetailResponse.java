@@ -9,11 +9,12 @@ import org.gatuninhas.api.model.MedicalCondition;
 public record MedicalConditionDetailResponse(
 			UUID id,
 			String name,
+			String description,
 			ConditionType type
 		) {
 	
 	public MedicalConditionDetailResponse(MedicalCondition condition) {
-		this(condition.getId(), condition.getName(), condition.getType());
+		this(condition.getId(), condition.getName(), condition.getDescription(), condition.getType());
 	}
 	
 	public static MedicalConditionDetailResponse of(MedicalCondition condition) {
