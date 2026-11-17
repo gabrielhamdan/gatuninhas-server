@@ -3,10 +3,12 @@ package org.gatuninhas.api.service;
 import org.gatuninhas.api.model.Kitty;
 import org.gatuninhas.api.model.KittyImage;
 import org.gatuninhas.api.repository.KittyImageRepository;
+import org.gatuninhas.api.repository.KittyRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import jakarta.persistence.EntityNotFoundException;
@@ -27,15 +29,20 @@ public class KittyImageService {
 	
 	private final KittyImageRepository kittyImageRepository;
 	
+	private final KittyRepository kittyRepository;
+	
 	public KittyImageService(
 			@Value("#{'${kitty.img.extensions}'.split(',')}") List<String> supportedExt,
 			@Value("${app.upload-dir}") String uploadDir,
-			KittyImageRepository kittyImageRepository) {
+			KittyImageRepository kittyImageRepository,
+			KittyRepository kittyRepository) {
 		this.SUPPORTED_EXT = supportedExt;
 		this.UPLOAD_DIR = uploadDir;
 		this.kittyImageRepository = kittyImageRepository;
+		this.kittyRepository = kittyRepository;
 	}
 	
+	@Transactional
 	public KittyImage saveProfileImage(MultipartFile imageFile, Kitty kitty) {
 		var ext = FilenameUtils.getExtension(imageFile.getOriginalFilename());
 
@@ -48,6 +55,7 @@ public class KittyImageService {
 				.build();
 		
 		kittyImage = kittyImageRepository.save(kittyImage);
+		kittyRepository.touch(kitty.getId());
 		
 		try {
 			imageFile.transferTo(Paths.get(UPLOAD_DIR, String.format("%s.%s", kittyImage.getId(), ext)));

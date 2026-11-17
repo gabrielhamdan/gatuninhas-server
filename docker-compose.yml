@@ -46,6 +46,7 @@ services:
       MAIL_PASSWORD: ${MAIL_PASSWORD}
       ADMIN_EMAIL: ${ADMIN_EMAIL}
       ADMIN_NAME: ${ADMIN_NAME:-Gatuninhas}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5173}
     ports:
       - "${SERVER_PORT:-8080}:8080"
       - "5005:5005"

@@ -1,0 +1,3 @@
+ALTER TABLE kitties
+    ADD COLUMN created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    ADD COLUMN last_modified TIMESTAMPTZ;

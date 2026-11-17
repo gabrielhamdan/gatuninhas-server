@@ -79,6 +79,7 @@ public class KittyService {
 		var kitty = kittyRepository.findById(request.id()).orElseThrow(EntityNotFoundException::new);
 		
 		kitty.setName(request.name());
+		kitty.setStatus(request.status());
 		kitty.setSex(request.sex());
 		kitty.setBirthDate(
 				KittyBirthDate.builder()

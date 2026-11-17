@@ -13,6 +13,7 @@ import org.gatuninhas.api.dto.MedicalTestDetailResponse;
 import org.gatuninhas.api.dto.StoredFile;
 import org.gatuninhas.api.model.MedicalTest;
 import org.gatuninhas.api.repository.KittyClinicalHistoryRepository;
+import org.gatuninhas.api.repository.KittyRepository;
 import org.gatuninhas.api.repository.MedicalTestRepository;
 import org.gatuninhas.api.repository.TestTypeRepository;
 import org.gatuninhas.api.storage.FileStorage;
@@ -34,9 +35,14 @@ public class MedicalTestService {
     private static final Tika TIKA = new Tika();
 
     private final KittyClinicalHistoryRepository kittyClinicalHistoryRepository;
+    
     private final MedicalTestRepository medicalTestRepository;
+    
     private final TestTypeRepository testTypeRepository;
+    
     private final FileStorage fileStorage;
+    
+    private final KittyRepository kittyRepository;
 
     @Transactional
     public MedicalTestDetailResponse create(CreateMedicalTestRequest request) {
@@ -53,7 +59,8 @@ public class MedicalTestService {
 
         if (request.attachment() != null && !request.attachment().isEmpty())
             attachDocument(test, request.attachment());
-
+        
+        kittyRepository.touch(history.getKitty().getId());
         return MedicalTestDetailResponse.of(test);
     }
 
@@ -65,6 +72,7 @@ public class MedicalTestService {
         test.setTestType(testType);
         test.setTestDate(request.testDate());
 
+        kittyRepository.touch(test.getClinicalHistory().getKitty().getId());
         return MedicalTestDetailResponse.of(medicalTestRepository.save(test));
     }
 
@@ -73,6 +81,7 @@ public class MedicalTestService {
         var test = medicalTestRepository.findById(id).orElseThrow(EntityNotFoundException::new);
         String key = test.getAttachment();
 
+        kittyRepository.touch(test.getClinicalHistory().getKitty().getId());
         medicalTestRepository.delete(test);
 
         if (key != null)
@@ -83,6 +92,7 @@ public class MedicalTestService {
     public void saveDocument(UUID id, MultipartFile file) {
         var test = medicalTestRepository.findById(id).orElseThrow(EntityNotFoundException::new);
 
+        kittyRepository.touch(test.getClinicalHistory().getKitty().getId());
         attachDocument(test, file);
     }
 
@@ -97,6 +107,7 @@ public class MedicalTestService {
         test.setAttachment(null);
         medicalTestRepository.save(test);
 
+        kittyRepository.touch(test.getClinicalHistory().getKitty().getId());
         fileStorage.delete(DOCUMENTS_FOLDER, key);
     }
 

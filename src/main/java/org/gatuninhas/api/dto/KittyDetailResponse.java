@@ -1,17 +1,19 @@
 package org.gatuninhas.api.dto;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
 import org.gatuninhas.api.model.Kitty;
 import org.gatuninhas.api.model.KittyImage;
-import org.gatuninhas.api.model.KittyPersonality;
+import org.gatuninhas.api.model.KittyStatus;
 import org.gatuninhas.api.model.Sex;
 import org.gatuninhas.api.util.WebUtil;
 
 public record KittyDetailResponse(
 		UUID id, 
 		String name, 
+		KittyStatus status,
 		Sex sex, 
 		KittyDob dob,
 		KittyCoatDetailResponse coat,
@@ -20,13 +22,16 @@ public record KittyDetailResponse(
 		String intakeNotes, 
 		String temperament,
 		String observations,
-		KittyPersonalityReqRes personality
+		KittyPersonalityReqRes personality,
+		Instant createdAt,
+		Instant lastModified
 	) {
 	
 	public KittyDetailResponse(Kitty kitty) {
 		this(
 			kitty.getId(), 
 			kitty.getName(),
+			kitty.getStatus(),
 			kitty.getSex(),
 			KittyDob.of(kitty.getBirthDate()),
 			KittyCoatDetailResponse.of(kitty.getCoat()),
@@ -38,7 +43,9 @@ public record KittyDetailResponse(
 			kitty.getIntakeNotes(),
 			kitty.getTemperament(),
 			kitty.getObservations(),
-			KittyPersonalityReqRes.of(kitty)
+			KittyPersonalityReqRes.of(kitty),
+			kitty.getCreatedAt(),
+			kitty.getLastModified()
 		);
 	}
 	

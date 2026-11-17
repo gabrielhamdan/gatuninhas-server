@@ -9,6 +9,7 @@ import org.gatuninhas.api.dto.MedicalPrescriptionDetailResponse;
 import org.gatuninhas.api.model.MedicalPrescription;
 import org.gatuninhas.api.model.MedicationRegimen;
 import org.gatuninhas.api.repository.KittyClinicalHistoryRepository;
+import org.gatuninhas.api.repository.KittyRepository;
 import org.gatuninhas.api.repository.MedicalPrescriptionRepository;
 import org.gatuninhas.api.repository.MedicationRepository;
 import org.springframework.stereotype.Service;
@@ -22,8 +23,12 @@ import lombok.RequiredArgsConstructor;
 public class MedicalPrescriptionService {
 
     private final KittyClinicalHistoryRepository kittyClinicalHistoryRepository;
+    
     private final MedicationRepository medicationRepository;
+    
     private final MedicalPrescriptionRepository medicalPrescriptionRepository;
+    
+    private final KittyRepository kittyRepository;
 
     @Transactional
     public MedicalPrescriptionDetailResponse create(CreateMedicalPrescriptionRequest request) {
@@ -41,6 +46,7 @@ public class MedicalPrescriptionService {
                 .batch(request.batch())
                 .build();
 
+        kittyRepository.touch(history.getKitty().getId());
         return MedicalPrescriptionDetailResponse.of(medicalPrescriptionRepository.save(prescription));
     }
 
@@ -57,6 +63,7 @@ public class MedicalPrescriptionService {
         prescription.setFrequency(request.frequency());
         prescription.setBatch(request.batch());
 
+        kittyRepository.touch(prescription.getClinicalHistory().getKitty().getId());
         return MedicalPrescriptionDetailResponse.of(medicalPrescriptionRepository.save(prescription));
     }
 
@@ -64,6 +71,7 @@ public class MedicalPrescriptionService {
     public void delete(UUID id) {
         var prescription = medicalPrescriptionRepository.findById(id).orElseThrow(EntityNotFoundException::new);
 
+        kittyRepository.touch(prescription.getClinicalHistory().getKitty().getId());
         medicalPrescriptionRepository.delete(prescription);
     }
 

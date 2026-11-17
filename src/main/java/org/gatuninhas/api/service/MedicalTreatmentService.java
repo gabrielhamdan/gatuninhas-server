@@ -7,6 +7,7 @@ import org.gatuninhas.api.dto.MedicalTreatmentDetailRequest;
 import org.gatuninhas.api.dto.MedicalTreatmentDetailResponse;
 import org.gatuninhas.api.model.MedicalTreatment;
 import org.gatuninhas.api.repository.KittyClinicalHistoryRepository;
+import org.gatuninhas.api.repository.KittyRepository;
 import org.gatuninhas.api.repository.MedicalTreatmentRepository;
 import org.springframework.stereotype.Service;
 
@@ -18,7 +19,10 @@ import lombok.RequiredArgsConstructor;
 public class MedicalTreatmentService {
 
 	private final KittyClinicalHistoryRepository kittyClinicalHistoryRepository;
+	
 	private final MedicalTreatmentRepository medicalTreatmentRepository;
+	
+	private final KittyRepository kittyRepository;
 	
 	public MedicalTreatmentDetailResponse create(CreateMedicalTreatmentRequest request) {
 		var history = kittyClinicalHistoryRepository.findById(request.historyId()).orElseThrow(EntityNotFoundException::new);
@@ -31,6 +35,7 @@ public class MedicalTreatmentService {
 					.endDate(request.endDate())
 					.build();
 		
+		kittyRepository.touch(history.getKitty().getId());
 		return MedicalTreatmentDetailResponse.of(medicalTreatmentRepository.save(treatment));
 	}
 	
@@ -41,12 +46,14 @@ public class MedicalTreatmentService {
 		treatment.setStartDate(request.startDate());
 		treatment.setEndDate(request.endDate());
 		
+		kittyRepository.touch(treatment.getClinicalHistory().getKitty().getId());
 		return MedicalTreatmentDetailResponse.of(medicalTreatmentRepository.save(treatment));
 	}
 	
 	public void delete(UUID id) {
 		var treatment = medicalTreatmentRepository.findById(id).orElseThrow(EntityNotFoundException::new);
 		
+		kittyRepository.touch(treatment.getClinicalHistory().getKitty().getId());
 		medicalTreatmentRepository.delete(treatment);
 	}
 	

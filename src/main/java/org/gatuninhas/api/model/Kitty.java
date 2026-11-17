@@ -1,5 +1,7 @@
 package org.gatuninhas.api.model;
 
+import java.time.Instant;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -17,6 +19,8 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -44,6 +48,11 @@ public class Kitty {
 	
 	@Enumerated(EnumType.STRING)
     private Sex sex;
+
+	@Enumerated(EnumType.STRING)
+	@Column(nullable = false)
+	@Builder.Default
+	private KittyStatus status = KittyStatus.QUARANTINE;
 	
 	private KittyBirthDate birthDate;
 	
@@ -75,5 +84,21 @@ public class Kitty {
 	@Builder.Default
 	@OneToOne(mappedBy = "kitty", cascade = CascadeType.ALL, orphanRemoval = true)
 	private KittyClinicalHistory clinicalHistory = new KittyClinicalHistory();
+	
+	@Column(name = "created_at", nullable = false, updatable = false)
+	private Instant createdAt;
 
+	@Column(name = "last_modified")
+	private Instant lastModified;
+
+	@PrePersist
+	void onCreate() {
+	    createdAt = Instant.now();
+	}
+
+	@PreUpdate
+	void onUpdate() {
+	    lastModified = Instant.now();
+	}
+	
 }
