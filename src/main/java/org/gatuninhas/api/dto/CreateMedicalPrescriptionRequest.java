@@ -16,9 +16,11 @@ public record CreateMedicalPrescriptionRequest(
         @NotNull MedicationRegimen regimen,
         @NotNull LocalDate startDate,
         LocalDate endDate,
+        LocalDate boosterDate,
         String dose,
         String frequency,
-        String batch) {
+        String batch,
+        UUID previousPrescriptionId) {
 
     @JsonIgnore
     @AssertTrue(message = "Para o regime de uso periódico [PERIOD], a data de fim é obrigatória e não pode ser anterior à de início")

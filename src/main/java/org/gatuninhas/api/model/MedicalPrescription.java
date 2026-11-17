@@ -52,9 +52,16 @@ public class MedicalPrescription {
 
     private LocalDate endDate;
 
+    private LocalDate boosterDate;
+
     private String dose;
 
     private String frequency;
 
     private String batch;
+    
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "previous_prescription_id")
+    private MedicalPrescription previousPrescription;
+    
 }

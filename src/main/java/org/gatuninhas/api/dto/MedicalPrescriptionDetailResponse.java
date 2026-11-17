@@ -13,9 +13,11 @@ public record MedicalPrescriptionDetailResponse(
         MedicationRegimen regimen,
         LocalDate startDate,
         LocalDate endDate,
+        LocalDate boosterDate,
         String dose,
         String frequency,
-        String batch) {
+        String batch,
+        UUID previousPrescriptionId) {
 
     public MedicalPrescriptionDetailResponse(MedicalPrescription prescription) {
         this(
@@ -24,9 +26,11 @@ public record MedicalPrescriptionDetailResponse(
                 prescription.getRegimen(),
                 prescription.getStartDate(),
                 prescription.getEndDate(),
+                prescription.getBoosterDate(),
                 prescription.getDose(),
                 prescription.getFrequency(),
-                prescription.getBatch());
+                prescription.getBatch(),
+        		prescription.getPreviousPrescription() != null ? prescription.getPreviousPrescription().getId() : null);
     }
 
     public static MedicalPrescriptionDetailResponse of(MedicalPrescription prescription) {
