@@ -1,5 +1,6 @@
 package org.gatuninhas.api.service;
 
+import java.time.LocalDate;
 import java.util.UUID;
 
 import org.gatuninhas.api.dto.ApiPaginationDto;
@@ -7,10 +8,12 @@ import org.gatuninhas.api.dto.CreateKittyRequest;
 import org.gatuninhas.api.dto.KittyDetailResponse;
 import org.gatuninhas.api.dto.KittyPersonalityReqRes;
 import org.gatuninhas.api.dto.ListKittiesResponse;
+import org.gatuninhas.api.dto.PendingNeuterResponse;
 import org.gatuninhas.api.dto.UpdateKittyRequest;
 import org.gatuninhas.api.model.Kitty;
 import org.gatuninhas.api.model.KittyBirthDate;
 import org.gatuninhas.api.model.KittyPersonality;
+import org.gatuninhas.api.model.KittyStatus;
 import org.gatuninhas.api.repository.KittyRepository;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -23,6 +26,8 @@ import lombok.RequiredArgsConstructor;
 @Service
 @RequiredArgsConstructor
 public class KittyService {
+	
+	private static final int NEUTER_AGE_MONTHS = 4;
 
 	private final KittyImageService kittyImageService;
 	
@@ -55,6 +60,7 @@ public class KittyService {
 								.build()
 						)
 				.coat(kittyCoatService.findOrCreate(request.coat()))
+				.neuteredDate(request.neuteredDate())
 				.intakeNotes(request.intakeNotes())
 				.temperament(request.temperament())
 				.observations(request.observations())
@@ -88,6 +94,7 @@ public class KittyService {
 					.build()
 			);
 		kitty.setCoat(kittyCoatService.findOrCreate(request.coat()));
+		kitty.setNeuteredDate(request.neuteredDate());
 		kitty.setIntakeNotes(request.intakeNotes());
 		kitty.setTemperament(request.temperament());
 		kitty.setObservations(request.observations());
@@ -118,6 +125,13 @@ public class KittyService {
 
 		personality.update(req);
 		kittyRepository.save(kitty);
+	}
+	
+	@Transactional(readOnly = true)
+	public ApiPaginationDto<PendingNeuterResponse> findPendingNeuter(Pageable pageable) {
+	    var page = kittyRepository.findPendingNeuter(LocalDate.now().minusMonths(NEUTER_AGE_MONTHS), KittyStatus.INACTIVE, pageable);
+
+	    return new ApiPaginationDto<>(page, PendingNeuterResponse::of);
 	}
 	
 }

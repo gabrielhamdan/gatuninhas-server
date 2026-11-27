@@ -90,6 +90,9 @@ public class Kitty {
 
 	@Column(name = "last_modified")
 	private Instant lastModified;
+	
+	@Column(name = "neutered_date")
+	private LocalDate neuteredDate;
 
 	@PrePersist
 	void onCreate() {
