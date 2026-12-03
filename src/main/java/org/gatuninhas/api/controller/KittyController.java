@@ -10,6 +10,7 @@ import org.gatuninhas.api.dto.KittyPersonalityReqRes;
 import org.gatuninhas.api.dto.ListKittiesResponse;
 import org.gatuninhas.api.dto.PendingNeuterResponse;
 import org.gatuninhas.api.dto.UpdateKittyRequest;
+import org.gatuninhas.api.dto.UpdateKittyStatusRequest;
 import org.gatuninhas.api.service.KittyService;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
@@ -21,11 +22,13 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -43,8 +46,11 @@ public class KittyController {
 
 	@Operation(summary = "Pesquisa gatinhos", description = "Pesquisa todos os gatinhos cadastrados e devolve num objeto paginado.")
 	@GetMapping
-	public ResponseEntity<ApiPaginationDto<ListKittiesResponse>> findAll(@PageableDefault(sort = {"id"}) Pageable pageable) {
-		return ResponseEntity.ok(kittyService.findAll(pageable));
+	public ResponseEntity<ApiPaginationDto<ListKittiesResponse>> findAll(
+			@RequestParam(name = "search", required = false) String search,
+			@RequestParam(name = "adoptable", required = false) Boolean adoptable,
+			@ParameterObject @PageableDefault(sort = {"id"}) Pageable pageable) {
+		return ResponseEntity.ok(kittyService.findAll(search, adoptable, pageable));
 	}
 	
 	@Operation(summary = "Pesquisa gatinho", description = "Pesquisa um gatinho por ID.")
@@ -63,6 +69,14 @@ public class KittyController {
 	@PutMapping
 	public ResponseEntity<KittyDetailResponse> update(@Valid @RequestBody UpdateKittyRequest request) {
 		return ResponseEntity.ok(kittyService.update(request));
+	}
+
+	@Operation(summary = "Altera status", description = "Altera o status de um gatinho.")
+	@PatchMapping("/{id}/status")
+	public ResponseEntity<KittyDetailResponse> updateStatus(
+			@PathVariable("id") UUID id,
+			@Valid @RequestBody UpdateKittyStatusRequest request) {
+		return ResponseEntity.ok(kittyService.updateStatus(id, request.status()));
 	}
 	
 	@Operation(summary = "Exclui gatinho", description = "Exclui um gatinho do sistema.")

@@ -31,8 +31,22 @@ public interface KittyRepository extends JpaRepository<Kitty, UUID>{
 	                              @Param("excluded") Collection<KittyStatus> excluded,
 	                              Pageable pageable);
 
+	@Query("""
+	        select k from Kitty k
+	        where (:term = '' or lower(k.name) like lower(concat('%', :term, '%')))
+	          and (:excludeInactive = false or k.status not in :inactiveStatuses)
+	        """)
+	Page<Kitty> search(@Param("term") String term,
+	                   @Param("excludeInactive") boolean excludeInactive,
+	                   @Param("inactiveStatuses") Collection<KittyStatus> inactiveStatuses,
+	                   Pageable pageable);
+
 	default void touch(UUID id) {
 	    touch(id, Instant.now());
 	}
+	
+	int countByStatus(KittyStatus status);
+
+    int countByStatusNotIn(Collection<KittyStatus> statuses);
 
 }

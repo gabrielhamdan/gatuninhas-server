@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -52,8 +53,13 @@ public class AuthController {
 
     @Operation(summary = "Refresh token", description = "Retorna um novo token de acesso quando provido de um refresh token válido.")
     @PostMapping("/refresh")
-    public ResponseEntity<LoginResponse> refresh(@CookieValue(REFRESH_COOKIE) String refreshToken, HttpServletResponse response) {
-    	var tokenPair = authService.refresh(refreshToken);
+    public ResponseEntity<LoginResponse> refresh(
+            @CookieValue(value = REFRESH_COOKIE, required = false) String refreshToken,
+            HttpServletResponse response) {
+        if (refreshToken == null || refreshToken.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Refresh token ausente");
+        }
+        var tokenPair = authService.refresh(refreshToken);
         setRefreshCookie(response, tokenPair.refreshToken(), tokenPair.refreshExp());
         return ResponseEntity.ok(LoginResponse.of(tokenPair.accessToken(), tokenPair.accessExp(), tokenPair.userDetail()));
     }
@@ -68,26 +74,24 @@ public class AuthController {
     }
     
     private void setRefreshCookie(HttpServletResponse response, String token, long maxAgeMs) {
-        ResponseCookie cookie = ResponseCookie.from(REFRESH_COOKIE, token)
-                .httpOnly(true)
-                .secure(!environment.acceptsProfiles(Profiles.of("dev")))
-                .sameSite("Strict")
-                .path(refreshCookiePath)
-                .maxAge(Duration.ofMillis(maxAgeMs))
-                .build();
-        
-        response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
+        writeRefreshCookie(response, token, Duration.ofMillis(maxAgeMs));
     }
-    
+
     private void clearRefreshCookie(HttpServletResponse response) {
-        ResponseCookie cookie = ResponseCookie.from(REFRESH_COOKIE, "")
+        writeRefreshCookie(response, "", Duration.ZERO);
+    }
+
+    private void writeRefreshCookie(HttpServletResponse response, String value, Duration maxAge) {
+        boolean isDev = environment.acceptsProfiles(Profiles.of("dev"));
+        // Cross-site HTTPS (ex.: *.onrender.com) exige SameSite=None + Secure; localhost dev usa Lax sem HTTPS.
+        ResponseCookie cookie = ResponseCookie.from(REFRESH_COOKIE, value)
                 .httpOnly(true)
-                .secure(!environment.acceptsProfiles(Profiles.of("dev")))
-                .sameSite("Strict")
+                .secure(!isDev)
+                .sameSite(isDev ? "Lax" : "None")
                 .path(refreshCookiePath)
-                .maxAge(0)
+                .maxAge(maxAge)
                 .build();
-        
+
         response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
     }
 

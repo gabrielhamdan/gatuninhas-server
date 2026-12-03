@@ -10,12 +10,14 @@ import org.gatuninhas.api.dto.KittyPersonalityReqRes;
 import org.gatuninhas.api.dto.ListKittiesResponse;
 import org.gatuninhas.api.dto.PendingNeuterResponse;
 import org.gatuninhas.api.dto.UpdateKittyRequest;
+import org.gatuninhas.api.exception.ApiErrorException;
 import org.gatuninhas.api.model.Kitty;
 import org.gatuninhas.api.model.KittyBirthDate;
 import org.gatuninhas.api.model.KittyPersonality;
 import org.gatuninhas.api.model.KittyStatus;
 import org.gatuninhas.api.repository.KittyRepository;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,7 +29,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class KittyService {
 	
-	private static final int NEUTER_AGE_MONTHS = 4;
+	private static final int NEUTER_AGE_MONTHS = 6;
 
 	private final KittyImageService kittyImageService;
 	
@@ -35,8 +37,12 @@ public class KittyService {
 	
 	private final KittyRepository kittyRepository;
 		
-	public ApiPaginationDto<ListKittiesResponse> findAll(Pageable pageable) {
-		var kitties = kittyRepository.findAll(pageable);
+	public ApiPaginationDto<ListKittiesResponse> findAll(String search, Boolean adoptable, Pageable pageable) {
+		var term = search == null ? "" : search.trim();
+		var onlyAdoptable = Boolean.TRUE.equals(adoptable);
+		var kitties = term.isEmpty() && !onlyAdoptable
+				? kittyRepository.findAll(pageable)
+				: kittyRepository.search(term, onlyAdoptable, KittyStatus.INACTIVE, pageable);
 		
 		return new ApiPaginationDto<>(kitties, ListKittiesResponse::new);
 	}
@@ -83,7 +89,8 @@ public class KittyService {
 	@Transactional
 	public KittyDetailResponse update(@Valid UpdateKittyRequest request) {
 		var kitty = kittyRepository.findById(request.id()).orElseThrow(EntityNotFoundException::new);
-		
+		validateStatusTransition(kitty.getStatus(), request.status());
+
 		kitty.setName(request.name());
 		kitty.setStatus(request.status());
 		kitty.setSex(request.sex());
@@ -100,6 +107,23 @@ public class KittyService {
 		kitty.setObservations(request.observations());
 		
 		return new KittyDetailResponse(kittyRepository.save(kitty));
+	}
+
+	@Transactional
+	public KittyDetailResponse updateStatus(UUID id, KittyStatus status) {
+		var kitty = kittyRepository.findById(id).orElseThrow(EntityNotFoundException::new);
+		validateStatusTransition(kitty.getStatus(), status);
+		kitty.setStatus(status);
+		return new KittyDetailResponse(kittyRepository.save(kitty));
+	}
+
+	private void validateStatusTransition(KittyStatus current, KittyStatus next) {
+		if (next == KittyStatus.ADOPTED && current != KittyStatus.ADOPTED) {
+			throw new ApiErrorException(HttpStatus.BAD_REQUEST, "Para alterar para adotado, registre uma adoção");
+		}
+		if (current == KittyStatus.ADOPTED && next != KittyStatus.ADOPTED) {
+			throw new ApiErrorException(HttpStatus.BAD_REQUEST, "Para alterar o status de um gatinho adotado, registre uma devolução");
+		}
 	}
 	
 	@Transactional
