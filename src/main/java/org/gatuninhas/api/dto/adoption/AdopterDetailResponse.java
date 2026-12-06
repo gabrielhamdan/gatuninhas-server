@@ -6,6 +6,7 @@ import java.util.UUID;
 
 import org.gatuninhas.api.model.Adopter;
 import org.gatuninhas.api.model.Adoption;
+import org.gatuninhas.api.model.KittyStatus;
 
 public record AdopterDetailResponse(
 		UUID id,
@@ -23,7 +24,7 @@ public record AdopterDetailResponse(
 		return new AdopterDetailResponse(adopter.getId(), adopter.getName(), adopter.getBirthDate(), adopter.getPhone(),
 				adopter.getAddress(), adopter.getInstagram(), adopter.getCpf(), adopter.getEmail(), adopter.getProfession(),
 				activeAdoptions.stream()
-						.map(a -> new AdoptedKittyResponse(a.getKitty().getId(), a.getKitty().getName()))
+						.map(a -> new AdoptedKittyResponse(a.getKitty().getId(), a.getKitty().getName(), a.getKitty().getStatus().equals(KittyStatus.ADOPTED)))
 						.toList());
 	}
 }

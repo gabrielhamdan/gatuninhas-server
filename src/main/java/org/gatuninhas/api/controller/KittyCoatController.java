@@ -52,6 +52,8 @@ public class KittyCoatController {
 	}
 	
 	@Operation(summary = "Cadastra pelagem", description = "Cadastra uma nova pelagem.")
+	@PostMapping
+	@PreAuthorize("hasRole('ADMIN')")
 	public ResponseEntity<KittyCoatDetailResponse> create(@Valid @ModelAttribute KittyCoatRequest request) {
 		return ResponseEntity.status(HttpStatus.CREATED).body(kittyCoatService.create(request));
 	}

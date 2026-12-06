@@ -1,6 +1,7 @@
 package org.gatuninhas.api.dto;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -15,6 +16,7 @@ public record KittyDetailResponse(
 		String name, 
 		KittyStatus status,
 		Sex sex, 
+		LocalDate neuteredDate,
 		KittyDob dob,
 		KittyCoatDetailResponse coat,
 		String profileImage, 
@@ -33,6 +35,7 @@ public record KittyDetailResponse(
 			kitty.getName(),
 			kitty.getStatus(),
 			kitty.getSex(),
+			kitty.getNeuteredDate(),
 			KittyDob.of(kitty.getBirthDate()),
 			KittyCoatDetailResponse.of(kitty.getCoat()),
 			toImageUrl(kitty.getProfileImage()),

@@ -1,6 +1,10 @@
 package org.gatuninhas.api.service;
 
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.time.LocalDate;
+import java.util.Base64;
+import java.util.Locale;
 import java.util.UUID;
 
 import org.gatuninhas.api.dto.ApiPaginationDto;
@@ -13,13 +17,20 @@ import org.gatuninhas.api.dto.UpdateKittyRequest;
 import org.gatuninhas.api.exception.ApiErrorException;
 import org.gatuninhas.api.model.Kitty;
 import org.gatuninhas.api.model.KittyBirthDate;
+import org.gatuninhas.api.model.KittyImage;
 import org.gatuninhas.api.model.KittyPersonality;
 import org.gatuninhas.api.model.KittyStatus;
 import org.gatuninhas.api.repository.KittyRepository;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.core.io.Resource;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.thymeleaf.context.Context;
+import org.thymeleaf.spring6.SpringTemplateEngine;
+
+import com.openhtmltopdf.pdfboxout.PdfRendererBuilder;
 
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.validation.Valid;
@@ -36,6 +47,8 @@ public class KittyService {
 	private final KittyCoatService kittyCoatService;
 	
 	private final KittyRepository kittyRepository;
+	
+	private final SpringTemplateEngine templateEngine;
 		
 	public ApiPaginationDto<ListKittiesResponse> findAll(String search, Boolean adoptable, Pageable pageable) {
 		var term = search == null ? "" : search.trim();
@@ -156,6 +169,37 @@ public class KittyService {
 	    var page = kittyRepository.findPendingNeuter(LocalDate.now().minusMonths(NEUTER_AGE_MONTHS), KittyStatus.INACTIVE, pageable);
 
 	    return new ApiPaginationDto<>(page, PendingNeuterResponse::of);
+	}
+	
+	@Transactional(readOnly = true)
+	public byte[] exportKittyData(UUID id) throws IOException {
+		var kitty = kittyRepository.findById(id).orElseThrow(EntityNotFoundException::new);
+
+		String photo = null;
+		KittyImage image = kitty.getProfileImage();
+		if (image != null) {
+			Resource resource = kittyImageService.findByFileName(image.getId() + "." + image.getExt());
+			String type = image.getExt().equals("jpg") ? "jpeg" : image.getExt();
+			photo = "data:image/" + type + ";base64,"
+					+ Base64.getEncoder().encodeToString(resource.getContentAsByteArray());
+		}
+		String logo = "data:image/png;base64," + Base64.getEncoder().encodeToString(new ClassPathResource("logo.png").getContentAsByteArray());;
+
+		Context ctx = new Context(Locale.forLanguageTag("pt-BR"));
+		ctx.setVariable("kitty", kitty);
+		ctx.setVariable("photo", photo);
+		ctx.setVariable("logo", logo);
+
+		String html = templateEngine.process("kitty/kitty-sheet", ctx);
+
+		try (ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+			PdfRendererBuilder builder = new PdfRendererBuilder();
+			builder.useFastMode();
+			builder.withHtmlContent(html, null);
+			builder.toStream(out);
+			builder.run();
+			return out.toByteArray();
+		}
 	}
 	
 }

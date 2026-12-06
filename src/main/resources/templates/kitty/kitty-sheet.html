@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Ficha de cadastro</title>
+  <style>
+    @page { size: A4; margin: 14mm 15mm; }
+
+    body {
+      font-family: Helvetica, Arial, sans-serif;
+      font-size: 10pt;
+      line-height: 1.35;
+      color: #1f2d2e;
+      margin: 0;
+    }
+
+    .header { width: 100%; border-collapse: collapse; margin-bottom: 6mm; }
+    .header td { vertical-align: middle; padding: 0; }
+    .logo { height: 12mm; width: auto; }
+    .title { font-size: 22pt; font-weight: bold; color: #17504f; margin: 0; }
+    .divider { border-top: 0.6mm solid #17504f; margin-bottom: 6mm; }
+
+    .identity { width: 100%; border-collapse: collapse; margin-bottom: 5mm; }
+    .identity td { vertical-align: top; padding: 0; }
+    .photo-cell { width: 42mm; }
+    .photo {
+      width: 38mm; height: 38mm;
+      background-color: #e6efed;
+      background-size: cover;
+      background-position: center;
+      border-radius: 3mm;
+    }
+    .fields { width: 100%; border-collapse: collapse; }
+    .fields td { padding: 0 3mm 3.5mm 0; vertical-align: top; }
+    .label { font-size: 8.5pt; color: #6b7f7d; margin: 0; }
+    .value { font-size: 11pt; font-weight: bold; margin: 0; border-bottom: 0.3mm solid #c9d8d5; padding-bottom: 0.8mm; }
+
+    .section { margin-bottom: 4.5mm; page-break-inside: avoid; }
+    h2 {
+      font-size: 11pt;
+      color: #17504f;
+      margin: 0 0 2mm 0;
+      padding: 0.8mm 0 0.8mm 3mm;
+      border-left: 1.2mm solid #17504f;
+      background-color: #eef4f3;
+    }
+    .text { white-space: pre-wrap; min-height: 9mm; padding: 0 1mm; }
+    .empty { color: #8fa09e; padding: 0 1mm; }
+    ul { margin: 0; padding-left: 6mm; }
+    li { margin-bottom: 0.8mm; }
+
+    .signs { width: 100%; border-collapse: collapse; }
+    .signs td { padding: 1.2mm 2mm 1.2mm 1mm; vertical-align: middle; border-bottom: 0.2mm solid #e1eae8; }
+    .signs td.name { width: 60%; }
+    .box {
+      display: inline-block;
+      width: 3.4mm; height: 3.4mm;
+      border: 0.35mm solid #17504f;
+      border-radius: 0.8mm;
+      vertical-align: middle;
+      margin-right: 1mm;
+    }
+    .box.checked { background-color: #17504f; }
+    .option { display: inline-block; margin-right: 4mm; font-size: 9.5pt; }
+
+    .traits { width: 100%; border-collapse: collapse; }
+    .traits td { padding: 1.2mm 2mm 1.2mm 1mm; vertical-align: middle; border-bottom: 0.2mm solid #e1eae8; }
+    .traits td.name { width: 40%; }
+    .dot {
+      display: inline-block;
+      width: 3.6mm; height: 3.6mm;
+      border: 0.35mm solid #17504f;
+      border-radius: 1.8mm;
+      vertical-align: middle;
+      margin-right: 1.2mm;
+    }
+    .dot.filled { background-color: #17504f; }
+
+    .footer { margin-top: 6mm; font-size: 8pt; color: #8fa09e; text-align: right; }
+  </style>
+</head>
+<body>
+
+    <table class="header">
+    <tr>
+      <td style="width: 1%; padding-right: 6mm; white-space: nowrap;">
+        <img class="logo" th:if="${logo != null}"
+             th:src="${logo}" alt="Gatuninhas"/>
+      </td>
+      <td>
+        <p class="title">Ficha de cadastro</p>
+      </td>
+    </tr>
+  </table>
+  <div class="divider"></div>
+
+    <table class="identity">
+    <tr>
+      <td class="photo-cell">
+        <div class="photo"
+             th:style="${photo != null} ? 'background-image: url(' + ${photo} + ')' : ''"></div>
+      </td>
+      <td>
+        <table class="fields">
+          <tr>
+            <td colspan="2">
+              <p class="label">Nome</p>
+              <p class="value" th:text="${#strings.defaultString(kitty.name, '—')}">Mingau</p>
+            </td>
+          </tr>
+          <tr>
+            <td style="width: 50%;">
+              <p class="label">Sexo</p>
+              <p class="value" th:text="${kitty.sex != null} ? ${#strings.capitalize(kitty.sex.DESCRIPTION)} : '—'">Fêmea</p>
+            </td>
+            <td>
+              <p class="label">Data de nascimento</p>
+              <p class="value"
+                 th:text="${kitty.birthDate?.date != null} ? ${#temporals.format(kitty.birthDate.date, 'dd/MM/yyyy')} : 'Desconhecida'">01/03/2024</p>
+            </td>
+          </tr>
+          <tr>
+            <td colspan="2">
+              <p class="label">Pelagem</p>
+              <p class="value" th:text="${#strings.defaultString(kitty.coat.type, '—')}">Tricolor</p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+
+    <div class="section">
+    <h2>Como chegou até a ONG?</h2>
+    <div class="text" th:text="${#strings.defaultString(kitty.intakeNotes, '—')}">Resgatada na rua...</div>
+  </div>
+
+  <div class="section">
+    <h2>Temperamento</h2>
+    <div class="text" th:text="${#strings.defaultString(kitty.temperament, '—')}">Dócil, gosta de colo...</div>
+  </div>
+
+    <div class="section">
+    <h2>Histórico clínico</h2>
+    <ul th:if="${!#lists.isEmpty(kitty.clinicalHistory.medicalConditions) or !#lists.isEmpty(kitty.clinicalHistory.medicalTreatments)}">
+      <li th:each="c : ${kitty.clinicalHistory.medicalConditions}">
+        <b th:text="${c.name}">Calicivirose</b><span th:if="${c.description != null}" th:text="' — ' + ${c.description}"></span>
+      </li>
+      <li th:each="t : ${kitty.clinicalHistory.medicalTreatments}" th:text="${t.description}">Tratamento</li>
+    </ul>
+    <div class="empty" th:if="${#lists.isEmpty(kitty.clinicalHistory.medicalConditions) and #lists.isEmpty(kitty.clinicalHistory.medicalTreatments)}">Nenhum registro</div>
+  </div>
+
+  <div class="section">
+    <h2>Sinais clínicos</h2>
+    <table class="signs">
+      <tr>
+        <td class="name">Respiratório</td>
+        <td><span class="option"><span class="box" th:classappend="${kitty.clinicalHistory.clinicalSigns.respiratory} ? 'checked'"></span>Sim</span>
+            <span class="option"><span class="box" th:classappend="${!kitty.clinicalHistory.clinicalSigns.respiratory} ? 'checked'"></span>Não</span></td>
+      </tr>
+      <tr>
+        <td class="name">Ocular</td>
+        <td><span class="option"><span class="box" th:classappend="${kitty.clinicalHistory.clinicalSigns.ocular} ? 'checked'"></span>Sim</span>
+            <span class="option"><span class="box" th:classappend="${!kitty.clinicalHistory.clinicalSigns.ocular} ? 'checked'"></span>Não</span></td>
+      </tr>
+      <tr>
+        <td class="name">Vômito</td>
+        <td><span class="option"><span class="box" th:classappend="${kitty.clinicalHistory.clinicalSigns.vomiting} ? 'checked'"></span>Sim</span>
+            <span class="option"><span class="box" th:classappend="${!kitty.clinicalHistory.clinicalSigns.vomiting} ? 'checked'"></span>Não</span></td>
+      </tr>
+      <tr>
+        <td class="name">Diarreia / fezes amolecidas</td>
+        <td><span class="option"><span class="box" th:classappend="${kitty.clinicalHistory.clinicalSigns.diarrhea} ? 'checked'"></span>Sim</span>
+            <span class="option"><span class="box" th:classappend="${!kitty.clinicalHistory.clinicalSigns.diarrhea} ? 'checked'"></span>Não</span></td>
+      </tr>
+    </table>
+  </div>
+
+    <div class="section">
+    <h2>Exames</h2>
+    <ul th:if="${!#lists.isEmpty(kitty.clinicalHistory.medicalTests)}">
+      <li th:each="e : ${kitty.clinicalHistory.medicalTests}">
+        <b th:text="${e.testType.name}">FIV/FeLV</b><span th:text="' — ' + ${#temporals.format(e.testDate, 'dd/MM/yyyy')}"></span>
+      </li>
+    </ul>
+    <div class="empty" th:if="${#lists.isEmpty(kitty.clinicalHistory.medicalTests)}">Nenhum exame registrado</div>
+  </div>
+
+  <div class="section">
+    <h2>Medicações</h2>
+    <ul th:if="${!#lists.isEmpty(kitty.clinicalHistory.medicalPrescriptions)}">
+      <li th:each="p : ${kitty.clinicalHistory.medicalPrescriptions}">
+        <b th:text="${p.medication.name}">Vermífugo</b><span th:if="${p.dose != null}" th:text="' — ' + ${p.dose}"></span><span th:if="${p.frequency != null}" th:text="' — ' + ${p.frequency}"></span>
+      </li>
+    </ul>
+    <div class="empty" th:if="${#lists.isEmpty(kitty.clinicalHistory.medicalPrescriptions)}">Nenhuma medicação registrada</div>
+  </div>
+
+    <div class="section">
+    <h2>Características</h2>
+    <table class="traits">
+      <tr>
+        <td class="name">Carinho</td>
+        <td><span class="dot" th:classappend="${kitty.personality.affection >= 1} ? 'filled'"></span><span class="dot" th:classappend="${kitty.personality.affection >= 2} ? 'filled'"></span><span class="dot" th:classappend="${kitty.personality.affection >= 3} ? 'filled'"></span><span class="dot" th:classappend="${kitty.personality.affection >= 4} ? 'filled'"></span><span class="dot" th:classappend="${kitty.personality.affection >= 5} ? 'filled'"></span></td>
+      </tr>
+      <tr>
+        <td class="name">Energia</td>
+        <td><span class="dot" th:classappend="${kitty.personality.energy >= 1} ? 'filled'"></span><span class="dot" th:classappend="${kitty.personality.energy >= 2} ? 'filled'"></span><span class="dot" th:classappend="${kitty.personality.energy >= 3} ? 'filled'"></span><span class="dot" th:classappend="${kitty.personality.energy >= 4} ? 'filled'"></span><span class="dot" th:classappend="${kitty.personality.energy >= 5} ? 'filled'"></span></td>
+      </tr>
+      <tr>
+        <td class="name">Curiosidade</td>
+        <td><span class="dot" th:classappend="${kitty.personality.curiosity >= 1} ? 'filled'"></span><span class="dot" th:classappend="${kitty.personality.curiosity >= 2} ? 'filled'"></span><span class="dot" th:classappend="${kitty.personality.curiosity >= 3} ? 'filled'"></span><span class="dot" th:classappend="${kitty.personality.curiosity >= 4} ? 'filled'"></span><span class="dot" th:classappend="${kitty.personality.curiosity >= 5} ? 'filled'"></span></td>
+      </tr>
+      <tr>
+        <td class="name">Timidez</td>
+        <td><span class="dot" th:classappend="${kitty.personality.shyness >= 1} ? 'filled'"></span><span class="dot" th:classappend="${kitty.personality.shyness >= 2} ? 'filled'"></span><span class="dot" th:classappend="${kitty.personality.shyness >= 3} ? 'filled'"></span><span class="dot" th:classappend="${kitty.personality.shyness >= 4} ? 'filled'"></span><span class="dot" th:classappend="${kitty.personality.shyness >= 5} ? 'filled'"></span></td>
+      </tr>
+      <tr>
+        <td class="name">Soninho</td>
+        <td><span class="dot" th:classappend="${kitty.personality.sleepiness >= 1} ? 'filled'"></span><span class="dot" th:classappend="${kitty.personality.sleepiness >= 2} ? 'filled'"></span><span class="dot" th:classappend="${kitty.personality.sleepiness >= 3} ? 'filled'"></span><span class="dot" th:classappend="${kitty.personality.sleepiness >= 4} ? 'filled'"></span><span class="dot" th:classappend="${kitty.personality.sleepiness >= 5} ? 'filled'"></span></td>
+      </tr>
+      <tr>
+        <td class="name">Medo</td>
+        <td><span class="dot" th:classappend="${kitty.personality.fear >= 1} ? 'filled'"></span><span class="dot" th:classappend="${kitty.personality.fear >= 2} ? 'filled'"></span><span class="dot" th:classappend="${kitty.personality.fear >= 3} ? 'filled'"></span><span class="dot" th:classappend="${kitty.personality.fear >= 4} ? 'filled'"></span><span class="dot" th:classappend="${kitty.personality.fear >= 5} ? 'filled'"></span></td>
+      </tr>
+    </table>
+  </div>
+
+  <p class="footer" th:text="'Gerado em ' + ${#temporals.format(#temporals.createNow(), 'dd/MM/yyyy HH:mm')}">Gerado em 06/12/2026</p>
+
+</body>
+</html>

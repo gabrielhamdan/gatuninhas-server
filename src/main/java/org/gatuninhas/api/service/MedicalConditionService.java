@@ -25,6 +25,7 @@ public class MedicalConditionService {
     
     private final KittyRepository kittyRepository;
 
+    @Transactional
     public MedicalConditionDetailResponse create(CreateMedicalConditionRequest request) {
         var history = kittyClinicalHistoryRepository.findById(request.historyId()).orElseThrow(EntityNotFoundException::new);
 

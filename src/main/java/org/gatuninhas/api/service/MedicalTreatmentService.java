@@ -10,6 +10,7 @@ import org.gatuninhas.api.repository.KittyClinicalHistoryRepository;
 import org.gatuninhas.api.repository.KittyRepository;
 import org.gatuninhas.api.repository.MedicalTreatmentRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -24,6 +25,7 @@ public class MedicalTreatmentService {
 	
 	private final KittyRepository kittyRepository;
 	
+	@Transactional
 	public MedicalTreatmentDetailResponse create(CreateMedicalTreatmentRequest request) {
 		var history = kittyClinicalHistoryRepository.findById(request.historyId()).orElseThrow(EntityNotFoundException::new);
 		
@@ -39,6 +41,7 @@ public class MedicalTreatmentService {
 		return MedicalTreatmentDetailResponse.of(medicalTreatmentRepository.save(treatment));
 	}
 	
+	@Transactional
 	public MedicalTreatmentDetailResponse update(MedicalTreatmentDetailRequest request) {
 		var treatment = medicalTreatmentRepository.findById(request.id()).orElseThrow(EntityNotFoundException::new);
 		
@@ -50,6 +53,7 @@ public class MedicalTreatmentService {
 		return MedicalTreatmentDetailResponse.of(medicalTreatmentRepository.save(treatment));
 	}
 	
+	@Transactional
 	public void delete(UUID id) {
 		var treatment = medicalTreatmentRepository.findById(id).orElseThrow(EntityNotFoundException::new);
 		

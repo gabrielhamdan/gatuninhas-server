@@ -1,5 +1,6 @@
 package org.gatuninhas.api.controller;
 
+import java.io.IOException;
 import java.util.UUID;
 
 import org.gatuninhas.api.dto.ApiGenericResponse;
@@ -15,6 +16,7 @@ import org.gatuninhas.api.service.KittyService;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -105,6 +107,17 @@ public class KittyController {
 	public ResponseEntity<ApiPaginationDto<PendingNeuterResponse>> findPendingNeuter(
 	        @ParameterObject @PageableDefault(sort = "birthDate.date") Pageable pageable) {
 	    return ResponseEntity.ok(kittyService.findPendingNeuter(pageable));
+	}
+	
+	@Operation(summary = "Exporta ficha", description = "Exporta a ficha de um gatinho para PDF.")
+	@GetMapping("/{id}/pdf")
+	public ResponseEntity<byte[]> exportKittyData(@PathVariable("id") UUID id) throws IOException {
+	    byte[] pdf = kittyService.exportKittyData(id);
+	    
+	    return ResponseEntity.ok()
+	        .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=ficha-" + id + ".pdf")
+	        .contentType(MediaType.APPLICATION_PDF)
+	        .body(pdf);
 	}
 	
 }
